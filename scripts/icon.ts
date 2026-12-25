@@ -2,28 +2,29 @@
 export const ICON = {
   background: '#182a84',
   palette: {
-    o: '#0a0a2a', // outline
-    w: '#ffffff', // plate
-    s: '#b4bef0', // plate shade
-    m: '#6e7fd6', // outer plate
-    g: '#ffd23f', // handle
-    d: '#c8901e', // handle shade
+    o: '#0a0a2a', // outline and binder rings
+    r: '#ff5a5a', // calendar header
+    d: '#c83c3c', // header shade
+    w: '#ffffff', // page
+    s: '#b4bef0', // page shade
+    c: '#52d65a', // check mark
   } as Record<string, string>,
+  // A calendar page with a check mark: today's challenge, done.
   rows: [
     '................',
     '................',
-    '...oo......oo...',
-    '..owso....oswo..',
-    '..owso....oswo..',
-    '.omwso....oswmo.',
-    '.omwsooooooswmo.',
-    '.omwsggggggswmo.',
-    '.omwsddddddswmo.',
-    '.omwsooooooswmo.',
-    '.omwso....oswmo.',
-    '..owso....oswo..',
-    '..owso....oswo..',
-    '...oo......oo...',
+    '................',
+    '.....o....o.....',
+    '...oooooooooo...',
+    '..orrorrrrorro..',
+    '..oddddddddddo..',
+    '..owwwwwwwwwwo..',
+    '..owwwwwwwccwo..',
+    '..owwwwwwccwwo..',
+    '..owccwwccwwwo..',
+    '..owwccccwwwwo..',
+    '..osssccssssso..',
+    '...oooooooooo...',
     '................',
     '................',
   ],

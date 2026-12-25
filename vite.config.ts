@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
-        name: 'Training Tracker',
-        short_name: 'Training',
-        description: 'Log workouts, rest between sets, and track progress.',
+        name: 'Daily Challenge',
+        short_name: 'Challenge',
+        description: 'Log reps toward a multi-day challenge, keep your streak, and track progress photos.',
         start_url: './',
         scope: './',
         display: 'standalone',

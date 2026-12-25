@@ -101,3 +101,14 @@ function statusOf(challenge: Challenge, reps: Reps, date: LocalDate, today: Loca
   if (isComplete(challenge, reps)) return 'done';
   return date === today ? 'in-progress' : 'missed';
 }
+
+/** True when a challenge from the editor meets the rules: a name, whole-number length and targets, and named items. */
+export function isValidChallenge(challenge: Challenge): boolean {
+  const count = (n: number) => Number.isInteger(n) && n >= 1;
+  return (
+    challenge.name.trim() !== '' &&
+    count(challenge.lengthDays) &&
+    challenge.items.length > 0 &&
+    challenge.items.every((item) => item.name.trim() !== '' && count(item.target))
+  );
+}

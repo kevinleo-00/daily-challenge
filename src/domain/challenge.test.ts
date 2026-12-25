@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
-import { challengeSummary, challengeTiming, dayReps, dayStatus } from './challenge';
+import { challengeSummary, challengeTiming, dayReps, dayStatus, isValidChallenge } from './challenge';
 import { cid, day, iid, lid, sampleChallenge } from './testing';
 import type { ItemId, LocalDate, LogId, RepLog } from './types';
 
@@ -123,5 +123,22 @@ describe('challengeSummary', () => {
     const long = sampleChallenge({ lengthDays: 200 });
     const l = logs(...complete(...Array.from({ length: 199 }, (_, i) => addDays(long.startDate, i))));
     expect(challengeSummary(long, l, addDays(long.startDate, 199))).toMatchObject({ done: 199, percent: 99, streak: 199 });
+  });
+});
+
+describe('isValidChallenge', () => {
+  it('accepts a named challenge with whole-number length and targets', () => {
+    expect(isValidChallenge(sampleChallenge())).toBe(true);
+  });
+
+  it.each([
+    ['a blank name', { name: '  ' }],
+    ['zero days', { lengthDays: 0 }],
+    ['fractional days', { lengthDays: 7.5 }],
+    ['no items', { items: [] }],
+    ['an unnamed item', { items: [{ id: iid('a'), name: ' ', target: 10 }] }],
+    ['a zero target', { items: [{ id: iid('a'), name: 'Plank', target: 0 }] }],
+  ])('rejects %s', (_label, overrides) => {
+    expect(isValidChallenge(sampleChallenge(overrides))).toBe(false);
   });
 });

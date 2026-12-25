@@ -39,7 +39,7 @@ export function useI18n(): I18n {
 }
 
 /** The localStorage key the inline script in index.html reads to set `lang` before first paint. */
-const STORAGE_KEY = 'lang';
+const STORAGE_KEY = 'daily-challenge:lang';
 
 let applied: Locale | null = null;
 

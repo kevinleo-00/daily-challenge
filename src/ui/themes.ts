@@ -17,7 +17,7 @@ export const THEMES: Record<ThemeId, Theme> = {
 };
 
 /** The localStorage key the inline script in index.html reads to apply the theme before first paint. */
-const STORAGE_KEY = 'theme';
+const STORAGE_KEY = 'daily-challenge:theme';
 
 let applied: ThemeId | null = null;
 

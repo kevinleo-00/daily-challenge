@@ -15,10 +15,10 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Training</title>
     <script>
-      // Applies the last theme and language before first paint. The app re-applies both from IndexedDB, which stays the source of truth.
+      // Applies the last theme and language before first paint. Keys are prefixed because apps on one origin share localStorage. The app re-applies both from IndexedDB, which stays the source of truth.
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'classic';
-        document.documentElement.lang = localStorage.getItem('lang') || 'en';
+        document.documentElement.dataset.theme = localStorage.getItem('daily-challenge:theme') || 'classic';
+        document.documentElement.lang = localStorage.getItem('daily-challenge:lang') || 'en';
       } catch {}
     </script>
   </head>

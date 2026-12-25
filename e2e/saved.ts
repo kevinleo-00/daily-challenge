@@ -5,11 +5,11 @@ export function readSaved(page: Page): Promise<string> {
   return page.evaluate(
     () =>
       new Promise<string>((resolve, reject) => {
-        const open = indexedDB.open('keyval-store');
+        const open = indexedDB.open('daily-challenge');
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;
-          const get = db.transaction('keyval').objectStore('keyval').get('app-state');
+          const get = db.transaction('state').objectStore('state').get('app-state');
           get.onerror = () => reject(get.error);
           get.onsuccess = () => {
             db.close();

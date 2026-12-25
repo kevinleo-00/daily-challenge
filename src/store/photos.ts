@@ -1,4 +1,4 @@
-import { clear, createStore, del, delMany, get, keys, set, setMany } from 'idb-keyval';
+import { createStore, del, delMany, get, keys, promisifyRequest, set } from 'idb-keyval';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { PhotoDataUrls } from '../domain/backup';
 import { parsePhotoKey, type PhotoKey } from '../domain/photo';
@@ -46,7 +46,8 @@ export const photoStore = {
 
   async load(): Promise<void> {
     const stored = (await keys(db)) as PhotoKey[];
-    publish(new Map(stored.map((key) => [key, revision])));
+    // Keep anything saved while the keys were loading.
+    publish(new Map([...stored.map((key): [PhotoKey, number] => [key, revision]), ...index]));
   },
 
   get: async (key: PhotoKey) => fromStored(await get<StoredPhoto>(key, db)),
@@ -76,13 +77,16 @@ export const photoStore = {
     return result;
   },
 
-  /** Replaces every stored photo with the ones in a backup. */
+  /** Replaces every stored photo with the ones in a backup, in one transaction, so a failure keeps the old photos. */
   async replaceAll(photos: PhotoDataUrls): Promise<void> {
     const entries = await Promise.all(
       Object.entries(photos).map(async ([key, url]): Promise<[PhotoKey, StoredPhoto]> => [key as PhotoKey, await toStored(await (await fetch(url)).blob())]),
     );
-    await clear(db);
-    await setMany(entries, db);
+    await db('readwrite', (store) => {
+      store.clear();
+      for (const [key, photo] of entries) store.put(photo, key);
+      return promisifyRequest(store.transaction);
+    });
     revision++;
     publish(new Map(entries.map(([key]) => [key, revision])));
   },

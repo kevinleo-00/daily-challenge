@@ -4,8 +4,20 @@ import type { PhotoDataUrls } from '../domain/backup';
 import { parsePhotoKey, type PhotoKey } from '../domain/photo';
 import type { ChallengeId } from '../domain/types';
 
-// Photos are Blobs in their own database, so the app state stays small and quick to save.
+// Photos live in their own database, so the app state stays small and quick to save.
 const db = createStore('daily-challenge-photos', 'photos');
+
+/**
+ * A photo as stored: its bytes and MIME type. WebKit refuses to store a Blob in IndexedDB
+ * in ephemeral sessions (Private Browsing), but stores an ArrayBuffer anywhere.
+ */
+interface StoredPhoto {
+  type: string;
+  bytes: ArrayBuffer;
+}
+
+const toStored = async (photo: Blob): Promise<StoredPhoto> => ({ type: photo.type, bytes: await photo.arrayBuffer() });
+const fromStored = (stored: StoredPhoto | undefined) => stored && new Blob([stored.bytes], { type: stored.type });
 
 /** Every stored photo, each with a revision that changes when the photo is replaced. Empty until `load` finishes. */
 export type PhotoIndex = ReadonlyMap<PhotoKey, number>;
@@ -37,10 +49,10 @@ export const photoStore = {
     publish(new Map(stored.map((key) => [key, revision])));
   },
 
-  get: (key: PhotoKey) => get<Blob>(key, db),
+  get: async (key: PhotoKey) => fromStored(await get<StoredPhoto>(key, db)),
 
   async put(key: PhotoKey, photo: Blob): Promise<void> {
-    await set(key, photo, db);
+    await set(key, await toStored(photo), db);
     publish(new Map(index).set(key, ++revision));
   },
 
@@ -58,7 +70,7 @@ export const photoStore = {
   async exportAll(): Promise<PhotoDataUrls> {
     const result: PhotoDataUrls = {};
     for (const key of index.keys()) {
-      const photo = await get<Blob>(key, db);
+      const photo = await photoStore.get(key);
       if (photo) result[key] = await toDataUrl(photo);
     }
     return result;
@@ -67,7 +79,7 @@ export const photoStore = {
   /** Replaces every stored photo with the ones in a backup. */
   async replaceAll(photos: PhotoDataUrls): Promise<void> {
     const entries = await Promise.all(
-      Object.entries(photos).map(async ([key, url]): Promise<[PhotoKey, Blob]> => [key as PhotoKey, await (await fetch(url)).blob()]),
+      Object.entries(photos).map(async ([key, url]): Promise<[PhotoKey, StoredPhoto]> => [key as PhotoKey, await toStored(await (await fetch(url)).blob())]),
     );
     await clear(db);
     await setMany(entries, db);

@@ -20,17 +20,18 @@ async function recordLangAtFirstPaint(page: Page) {
 }
 
 const languages = [
-  { name: '简体中文', lang: 'zh-Hans', language: '语言', settings: '设置' },
-  { name: '繁體中文', lang: 'zh-Hant', language: '語言', settings: '設定' },
-  { name: '日本語', lang: 'ja', language: '言語', settings: '設定' },
-  { name: '한국어', lang: 'ko', language: '언어', settings: '설정' },
-  { name: 'English', lang: 'en', language: 'Language', settings: 'Settings' },
+  { name: '简体中文', lang: 'zh-Hans', language: '语言', today: '今天', calendar: '日历', photos: '照片', settings: '设置', empty: '还没有挑战', noPhotos: '还没有照片' },
+  { name: '繁體中文', lang: 'zh-Hant', language: '語言', today: '今天', calendar: '日曆', photos: '照片', settings: '設定', empty: '還沒有挑戰', noPhotos: '還沒有照片' },
+  { name: '日本語', lang: 'ja', language: '言語', today: '今日', calendar: 'カレンダー', photos: '写真', settings: '設定', empty: 'チャレンジはまだありません', noPhotos: '写真はまだありません' },
+  { name: '한국어', lang: 'ko', language: '언어', today: '오늘', calendar: '캘린더', photos: '사진', settings: '설정', empty: '아직 챌린지가 없습니다', noPhotos: '아직 사진이 없습니다' },
+  { name: 'English', lang: 'en', language: 'Language', today: 'Today', calendar: 'Calendar', photos: 'Photos', settings: 'Settings', empty: 'No challenge yet', noPhotos: 'No photos yet' },
 ];
 
 test('switch to each language, keep it across a reload with lang set before first paint, and switch back', async ({ page }) => {
   await recordLangAtFirstPaint(page);
   const html = page.locator('html');
   const heading = page.getByRole('heading', { level: 1 });
+  const tab = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true });
 
   await page.goto('./#/settings');
   await expect(html).toHaveAttribute('lang', 'en');
@@ -46,12 +47,20 @@ test('switch to each language, keep it across a reload with lang set before firs
     await expect(picker.getByRole('radio', { name: l.name, exact: true })).toHaveAttribute('aria-checked', 'true');
     await expect(picker.getByRole('radio', { checked: true })).toHaveCount(1);
 
+    await tab(l.today).click();
+    await expect(heading).toHaveText(l.today);
+    await expect(page.getByText(l.empty)).toBeVisible();
+    await tab(l.calendar).click();
+    await expect(heading).toHaveText(l.calendar);
+    await tab(l.photos).click();
+    await expect(page.getByText(l.noPhotos)).toBeVisible();
 
     await expect.poll(() => readSaved(page)).toContain(`"language":"${l.lang}"`);
     await page.reload({ waitUntil: 'domcontentloaded' });
     expect(await page.evaluate(() => window.langAtFirstPaint)).toBe(l.lang);
-    await expect(heading).toHaveText(l.settings);
+    await expect(page.getByText(l.noPhotos)).toBeVisible();
     await expect(html).toHaveAttribute('lang', l.lang);
+    await tab(l.settings).click();
   }
 
   // Back to following the device, which Playwright reports as en-US.

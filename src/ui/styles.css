@@ -12,6 +12,7 @@
   --on-accent: #ffffff;
   --done: #15803d;
   --done-soft: rgba(21, 128, 61, 0.1);
+  --on-done: #ffffff;
   --danger: #d62d2d;
   --danger-soft: rgba(214, 45, 45, 0.1);
   --dock-bg: #f9f9fb;
@@ -46,6 +47,7 @@
     --accent-soft: rgba(61, 143, 240, 0.18);
     --done: #32c15c;
     --done-soft: rgba(50, 193, 92, 0.14);
+    --on-done: #04210d;
     --danger: #ff5a52;
     --danger-soft: rgba(255, 90, 82, 0.16);
     --dock-bg: #161618;
@@ -518,7 +520,7 @@ section.card {
 
 [data-status='done'] {
   --status-bg: var(--done);
-  --status-fg: var(--on-accent);
+  --status-fg: var(--on-done);
 }
 
 [data-status='missed'] {

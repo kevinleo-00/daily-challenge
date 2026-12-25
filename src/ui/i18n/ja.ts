@@ -76,7 +76,7 @@ export const ja: Messages = {
   },
   photos: {
     emptyTitle: '写真はまだありません',
-    emptyBody: '「今日」の画面から写真を追加できます。1日1枚で変化がわかります。',
+    emptyBody: '「今日」の画面から写真を追加できます。毎日撮ると、体の変化がわかります。',
     compare: '比べる',
     pickTwo: '比べる日を2つ選んでください。',
     doneComparing: '完了',

@@ -48,7 +48,7 @@ export const ko: Messages = {
     complete: '오늘 목표를 달성했습니다. 잘했어요!',
     notYet: '아직 시작하지 않은 날입니다.',
     quickAdd: (item, reps) => `${item} ${reps}회 추가`,
-    custom: '직접 입력',
+    custom: '기타',
     customLabel: (item) => `${item} 횟수 직접 입력`,
     customTitle: (item) => `${item} 추가`,
     reps: '횟수',

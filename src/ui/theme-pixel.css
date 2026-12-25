@@ -51,6 +51,7 @@
   --on-accent: #0a0a2a;
   --done: #52d65a;
   --done-soft: rgba(82, 214, 90, 0.2);
+  --on-done: #0a0a2a;
   --danger: #ff5a5a;
   --danger-soft: rgba(255, 90, 90, 0.2);
   --dock-bg: #0a0a2a;
@@ -323,6 +324,11 @@
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
 }
 
+:root[data-theme='pixel'] :is(.day-cell, .legend-swatch, .status-pill)[data-status='missed'] {
+  --status-bg: var(--danger);
+  --status-fg: var(--on-accent);
+}
+
 :root[data-theme='pixel'] .day-cell[data-status='upcoming'] {
   box-shadow: inset 0 0 0 2px var(--border);
   background: transparent;
@@ -339,6 +345,10 @@
 }
 
 /* ---------- Photos ---------- */
+
+:root[data-theme='pixel'] .photo-grid {
+  gap: 10px;
+}
 
 :root[data-theme='pixel'] .photo-thumb {
   box-shadow: var(--frame-thin);

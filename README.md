@@ -1,13 +1,16 @@
-# Training Tracker
+# Daily Challenge
 
-A personal gym log for iPhone. It runs as a web app that you add to your Home Screen. It has no backend and no account. Every workout stays in the phone's browser storage (IndexedDB).
+A personal app for multi-day bodyweight challenges on iPhone, like "75 days of 100 push-ups, 100 sit-ups, and 100 squats". It runs as a web app that you add to your Home Screen. It has no backend and no account. Every rep and photo stays in the phone's browser storage (IndexedDB).
 
-- **Workouts.** Log a training day as exercises with sets of weight and reps. Check each set off as you finish it. Start a new day blank, or copy a previous day as the plan.
-- **Rest timer.** Tap a preset (1:00, 1:30, 2:00, 3:00) or let it start when you check off a set. The countdown stays above the tab bar on every screen.
-- **Dashboard.** See max weight and estimated one-rep max per exercise over time, your heaviest set, and your best estimated set. It also shows workouts and volume for each of the last 12 weeks, workouts this week, workouts in the last 30 days, and your weekly streak.
-- **Backup.** Export all data as a JSON file and import it again.
+- **Today.** See the day of your challenge ("Day 12 of 75"), a ring of the day's progress, and a card per exercise. Log reps in chunks as you do them with +10, +25, or any other amount, and undo the last chunk. Reps past the target count and show (120 / 100). The day is done when every exercise reaches its target.
+- **Calendar.** See every day of the challenge as done, missed, in progress, or upcoming, with days done, missed, and left, your current streak, and percent complete. Tap a past day to fix a forgotten log.
+- **Photos.** Take one progress photo a day, from the camera or the photo library. Step through them full screen, or compare two days side by side.
+- **Challenges.** Start from a ready-made 75-day template or set your own name, start date, length, exercises, and daily targets. Keep several challenges and switch the active one. New targets apply to every day, past days included.
+- **Backup.** Export everything, photos included, as one JSON file and import it again.
 - **Themes.** Settings → Appearance switches between Classic, which follows light or dark mode, and Pixel, a retro RPG look.
 - **Languages.** The app follows the phone's language when it is English, Simplified Chinese, Traditional Chinese, Japanese, or Korean, and shows English otherwise. Settings → Language picks one directly.
+
+Day status is never stored. The app works it out from your logs and today's date each time, so nothing has to run at midnight, and a day you fix later updates everywhere.
 
 ## Run it locally
 
@@ -37,6 +40,8 @@ Before the first `npm run test:e2e` or `npm run icons`, install the browser:
 npx playwright install webkit
 ```
 
+On a Mac, WebKit misplaces clicks while the display sleeps or the screen is locked. Run the e2e tests with the display awake, for example with `caffeinate -d -u npm run test:e2e`.
+
 The screenshot test writes every screen to `test-results/screens/`: English in light mode, dark mode, and the pixel theme, and each other language in light mode and the pixel theme under a folder named by its locale (for example `test-results/screens/ja/`).
 
 ## Deploy it as a static site
@@ -47,35 +52,9 @@ The screenshot test writes every screen to `test-results/screens/`: English in l
 
 1. Push the repository to GitHub.
 2. In the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
-3. Add `.github/workflows/pages.yml`:
+3. Push to `main`. The workflow in `.github/workflows/deploy.yml` lints, tests, builds, and deploys. The site appears at `https://<user>.github.io/<repo>/`.
 
-   ```yaml
-   name: Deploy
-   on:
-     push:
-       branches: [main]
-   permissions:
-     contents: read
-     pages: write
-     id-token: write
-   jobs:
-     deploy:
-       runs-on: ubuntu-latest
-       environment: github-pages
-       steps:
-         - uses: actions/checkout@v4
-         - uses: actions/setup-node@v4
-           with:
-             node-version: 22
-         - run: npm ci
-         - run: npm run build
-         - uses: actions/upload-pages-artifact@v3
-           with:
-             path: dist
-         - uses: actions/deploy-pages@v4
-   ```
-
-4. Push to `main`. The site appears at `https://<user>.github.io/<repo>/`.
+Apps on the same `<user>.github.io` origin share browser storage. Daily Challenge keeps its data in its own IndexedDB databases (`daily-challenge` and `daily-challenge-photos`) and prefixes its `localStorage` keys, so it can live next to Training Tracker.
 
 ### Cloudflare Pages
 
@@ -89,22 +68,24 @@ The screenshot test writes every screen to `test-results/screens/`: English in l
 2. Tap **Share**, then **Add to Home Screen**.
 3. Open the app from its icon. It runs full screen and works offline after the first load.
 
-The rest timer counts from a stored end time. Its countdown stays correct after the phone locks or the app closes. iOS pauses web apps in the background, so the beep plays when you return to the app, not at the moment the rest ends. The beep also follows the silent switch. Wake Lock keeps the screen on while a rest runs, on iOS 16.4 and later.
+## Photos
+
+Each photo is shrunk on the phone to at most 1600 pixels on its long edge and saved as a JPEG of a few hundred kilobytes. A day has one photo; adding another replaces it. Deleting a challenge deletes its photos.
 
 ## Back up your data
 
 Your data exists only on the phone where you logged it. It is not synced anywhere.
 
-- Deleting the Home Screen app, or clearing Safari website data, deletes your workouts.
+- Deleting the Home Screen app, or clearing Safari website data, deletes your challenges and photos.
 - Safari can evict storage for sites you have not opened in weeks. The app asks for persistent storage, but Safari can refuse.
-- Workouts logged in the Home Screen app and workouts logged in a Safari tab are stored separately.
+- Data in the Home Screen app and data in a Safari tab are stored separately.
 
-Export a backup regularly. Open **Settings > Backup > Export backup (JSON)** and save the file to Files or iCloud Drive. To restore, tap **Import backup…** and pick the file. Import replaces all data on the phone. The app asks you to confirm first, and it rejects a file that does not validate.
+Export a backup regularly. Open **Settings > Backup > Export backup (JSON)** and save the file to Files or iCloud Drive. Photos are inside the file as base64 data URLs, so expect it to be about a third larger than the photos themselves. To restore, tap **Import backup…** and pick the file. Import replaces all data on the phone. The app asks you to confirm first, and it rejects a file that does not validate.
 
 ## How the code is organized
 
-- `src/domain/` holds pure TypeScript with no browser or React code. It has the data types, the reducer that makes every state change, the stats, the rest timer state machine, and backup validation. Unit tests live next to each file.
-- `src/store/` loads and saves the app state in IndexedDB and keeps the rest timer in `localStorage`.
-- `src/ui/` holds the React screens and components. Charts are hand-written SVG.
+- `src/domain/` holds pure TypeScript with no browser or React code: the data types, the reducer that makes every state change, day status and the challenge summary, photo keys and sizing, and backup validation. Unit tests live next to each file. `docs/design.md` is the design these follow.
+- `src/store/` loads and saves the app state in IndexedDB, and keeps photos in a separate IndexedDB database that loads lazily.
+- `src/ui/` holds the React screens and components. `DayView` is the day screen that Today and the calendar share.
 - `src/ui/i18n/` holds one message catalog per language. `en.ts` defines the shape, and TypeScript rejects any other catalog with a missing or extra key.
-- `e2e/` holds the Playwright tests and the fixture that the screenshot test imports.
+- `e2e/` holds the Playwright tests and the fixture, a challenge that started 20 days ago, that the flow and screenshot tests import.

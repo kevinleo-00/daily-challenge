@@ -20,18 +20,17 @@ async function recordLangAtFirstPaint(page: Page) {
 }
 
 const languages = [
-  { name: '简体中文', lang: 'zh-Hans', language: '语言', workouts: '训练', dashboard: '统计', settings: '设置', empty: '还没有训练记录', noProgress: '还没有可显示的进度' },
-  { name: '繁體中文', lang: 'zh-Hant', language: '語言', workouts: '訓練', dashboard: '統計', settings: '設定', empty: '還沒有訓練紀錄', noProgress: '還沒有可以顯示的進度' },
-  { name: '日本語', lang: 'ja', language: '言語', workouts: 'ワークアウト', dashboard: '統計', settings: '設定', empty: 'ワークアウトはまだありません', noProgress: 'まだ表示できる記録がありません' },
-  { name: '한국어', lang: 'ko', language: '언어', workouts: '운동', dashboard: '통계', settings: '설정', empty: '아직 운동 기록이 없습니다', noProgress: '아직 표시할 기록이 없습니다' },
-  { name: 'English', lang: 'en', language: 'Language', workouts: 'Workouts', dashboard: 'Dashboard', settings: 'Settings', empty: 'No workouts yet', noProgress: 'No progress to show yet' },
+  { name: '简体中文', lang: 'zh-Hans', language: '语言', settings: '设置' },
+  { name: '繁體中文', lang: 'zh-Hant', language: '語言', settings: '設定' },
+  { name: '日本語', lang: 'ja', language: '言語', settings: '設定' },
+  { name: '한국어', lang: 'ko', language: '언어', settings: '설정' },
+  { name: 'English', lang: 'en', language: 'Language', settings: 'Settings' },
 ];
 
 test('switch to each language, keep it across a reload with lang set before first paint, and switch back', async ({ page }) => {
   await recordLangAtFirstPaint(page);
   const html = page.locator('html');
   const heading = page.getByRole('heading', { level: 1 });
-  const tab = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true });
 
   await page.goto('./#/settings');
   await expect(html).toHaveAttribute('lang', 'en');
@@ -47,18 +46,12 @@ test('switch to each language, keep it across a reload with lang set before firs
     await expect(picker.getByRole('radio', { name: l.name, exact: true })).toHaveAttribute('aria-checked', 'true');
     await expect(picker.getByRole('radio', { checked: true })).toHaveCount(1);
 
-    await tab(l.workouts).click();
-    await expect(heading).toHaveText(l.workouts);
-    await expect(page.getByText(l.empty)).toBeVisible();
-    await tab(l.dashboard).click();
-    await expect(page.getByText(l.noProgress)).toBeVisible();
 
     await expect.poll(() => readSaved(page)).toContain(`"language":"${l.lang}"`);
     await page.reload({ waitUntil: 'domcontentloaded' });
     expect(await page.evaluate(() => window.langAtFirstPaint)).toBe(l.lang);
-    await expect(page.getByText(l.noProgress)).toBeVisible();
+    await expect(heading).toHaveText(l.settings);
     await expect(html).toHaveAttribute('lang', l.lang);
-    await tab(l.settings).click();
   }
 
   // Back to following the device, which Playwright reports as en-US.

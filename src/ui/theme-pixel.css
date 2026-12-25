@@ -52,8 +52,6 @@
   --done: #52d65a;
   --done-soft: rgba(82, 214, 90, 0.2);
   --danger: #ff5a5a;
-  --series-1: #5ad2ff;
-  --series-2: #ff9d3a;
   --dock-bg: #0a0a2a;
   --sheet-bg: #182a84;
   --sheet-cell: #0c1658;
@@ -140,7 +138,7 @@
 
 /* Every tappable thing presses down one pixel instead of fading. */
 :root[data-theme='pixel']
-  :is(.button, .chip, .check, .icon-button, .theme-option, .workout-card, .pick, .action, .segmented button, .add-set):active {
+  :is(.button, .chip, .icon-button, .theme-option, .pick, .action):active {
   opacity: 1;
   transform: translate(1px, 1px);
 }
@@ -233,145 +231,19 @@
 
 :root[data-theme='pixel'] .field,
 :root[data-theme='pixel'] .group-title,
-:root[data-theme='pixel'] .set-head,
-:root[data-theme='pixel'] .tile-label,
-:root[data-theme='pixel'] .timer-sub,
-:root[data-theme='pixel'] .sheet-section h3,
-:root[data-theme='pixel'] .workout-date {
+:root[data-theme='pixel'] .sheet-section h3 {
   font-weight: 400;
   letter-spacing: 0.04em;
 }
 
 /* ---------- Lists and cards ---------- */
 
-:root[data-theme='pixel'] .card-list,
-:root[data-theme='pixel'] .entry-list {
+:root[data-theme='pixel'] .card-list {
   gap: 14px;
 }
 
-:root[data-theme='pixel'] :is(.workout-name, .entry-header h2, .card-title, .empty-title, .pick-title, .theme-name) {
+:root[data-theme='pixel'] :is(.card-title, .empty-title, .pick-title, .theme-name) {
   font-weight: 400;
-}
-
-/* ---------- Workout editor ---------- */
-
-:root[data-theme='pixel'] .title-field {
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-:root[data-theme='pixel'] .title-field:focus {
-  box-shadow: 0 3px 0 var(--accent);
-}
-
-:root[data-theme='pixel'] .date-field {
-  border: 2px solid var(--border);
-}
-
-:root[data-theme='pixel'] .number-field {
-  border: 2px solid var(--border);
-  font-size: 20px;
-  font-weight: 400;
-}
-
-:root[data-theme='pixel'] .set-row.done .number-field {
-  border-color: var(--done);
-}
-
-:root[data-theme='pixel'] .set-number {
-  font-weight: 400;
-}
-
-/* A box that fills with a pixel check mark when done. */
-:root[data-theme='pixel'] .check {
-  position: relative;
-  border: 0;
-  background: var(--surface-2);
-  box-shadow: var(--frame-thin);
-}
-
-:root[data-theme='pixel'] .check svg {
-  display: none;
-}
-
-:root[data-theme='pixel'] .check::after {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: 7px;
-  width: 3px;
-  height: 3px;
-  box-shadow:
-    24px 0 0 currentColor,
-    21px 3px 0 currentColor, 24px 3px 0 currentColor,
-    0 6px 0 currentColor, 18px 6px 0 currentColor, 21px 6px 0 currentColor,
-    0 9px 0 currentColor, 3px 9px 0 currentColor, 15px 9px 0 currentColor, 18px 9px 0 currentColor,
-    3px 12px 0 currentColor, 6px 12px 0 currentColor, 12px 12px 0 currentColor, 15px 12px 0 currentColor,
-    6px 15px 0 currentColor, 9px 15px 0 currentColor, 12px 15px 0 currentColor,
-    9px 18px 0 currentColor;
-}
-
-:root[data-theme='pixel'] .check[aria-pressed='true'] {
-  background: var(--done);
-  color: var(--on-accent);
-}
-
-/* ---------- Rest timer: an HP gauge along the top edge ---------- */
-
-:root[data-theme='pixel'] .timer-bar {
-  border-bottom: 2px solid var(--border);
-}
-
-:root[data-theme='pixel'] {
-  /* Room for the gauge above the timer controls. */
-  --timer-h: 70px;
-}
-
-:root[data-theme='pixel'] .timer-bar.active {
-  padding-top: 18px;
-}
-
-:root[data-theme='pixel'] .timer-bar.active::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: var(--gutter);
-  right: var(--gutter);
-  height: 8px;
-  background: var(--surface-2);
-  box-shadow: var(--frame-thin);
-}
-
-:root[data-theme='pixel'] .timer-progress {
-  top: 4px;
-  left: var(--gutter);
-  right: var(--gutter);
-  height: 8px;
-  background: repeating-linear-gradient(to right, var(--done) 0 6px, #2f9a38 6px 8px);
-  transform: none;
-  clip-path: inset(0 calc((1 - var(--progress)) * 100%) 0 0);
-  transition: none;
-}
-
-:root[data-theme='pixel'] :is(.timer-time, .timer-label) {
-  font-weight: 400;
-}
-
-:root[data-theme='pixel'] .timer-bar.active .chip {
-  background: var(--surface-2);
-  box-shadow: var(--frame-thin);
-}
-
-:root[data-theme='pixel'] .timer-bar.finished {
-  color: var(--on-accent);
-  animation: pixel-flash 0.5s steps(1, end) 3;
-}
-
-@keyframes pixel-flash {
-  50% {
-    background: var(--accent);
-  }
 }
 
 /* ---------- Sheets ---------- */
@@ -399,69 +271,14 @@
   font-weight: 400;
 }
 
-/* ---------- Dashboard ---------- */
-
-:root[data-theme='pixel'] .tiles {
-  gap: 14px;
-}
-
-:root[data-theme='pixel'] :is(.tile-value, .record-value, .chart-readout, .legend-item strong) {
-  font-weight: 400;
-}
-
-:root[data-theme='pixel'] .record {
-  box-shadow: inset 0 0 0 2px var(--border);
-}
-
-:root[data-theme='pixel'] .legend-swatch {
-  width: 10px;
-  height: 10px;
-}
-
-:root[data-theme='pixel'] :is(.chart-grid line, .chart-crosshair) {
-  stroke-dasharray: 2 2;
-}
-
-:root[data-theme='pixel'] .chart-line {
-  stroke-width: 3;
-}
-
-:root[data-theme='pixel'] :is(.chart-dot, .chart-bar) {
-  rx: 0;
-  ry: 0;
-}
-
-:root[data-theme='pixel'] :is(.chart-grid text, .chart-axis, .chart-axis text) {
-  font-size: 12px;
-}
-
 /* ---------- Settings ---------- */
 
-:root[data-theme='pixel'] .segmented {
-  box-shadow: var(--frame-thin);
-}
 
-:root[data-theme='pixel'] .segmented button {
-  font-weight: 400;
-}
 
-:root[data-theme='pixel'] .segmented button[aria-checked='true'] {
-  color: var(--on-accent);
-  box-shadow: none;
-}
 
-:root[data-theme='pixel'] .switch {
-  box-shadow: var(--frame-thin);
-  transition: none;
-}
 
-:root[data-theme='pixel'] .switch::after {
-  background: var(--text);
-  box-shadow: none;
-  transition: none;
-}
 
-:root[data-theme='pixel'] :is(.toggle-row, .plain-list li + li, .choice + .choice) {
+:root[data-theme='pixel'] :is(.plain-list li + li, .choice + .choice) {
   border-color: var(--border);
   border-width: 2px;
 }

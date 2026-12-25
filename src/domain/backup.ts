@@ -1,4 +1,5 @@
 import { parseLocalDate } from './dates';
+import { parsePhotoKey, type PhotoKey } from './photo';
 import {
   type AppState,
   type Challenge,
@@ -17,28 +18,44 @@ import {
 /** A rejected backup. `detail` names the offending field for developers, so it is not translated. */
 export type InvalidBackup = { kind: 'invalid'; detail: string };
 export type BackupError = { kind: 'not-json' } | InvalidBackup;
-export type ParseResult = { ok: true; state: AppState } | { ok: false; error: BackupError };
+
+/** Each photo as a `data:image/...;base64,` URL. */
+export type PhotoDataUrls = Record<PhotoKey, string>;
+/** Everything on the phone: the app state, plus the photos that live in their own store. */
+export interface Backup {
+  state: AppState;
+  photos: PhotoDataUrls;
+}
+export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: BackupError };
 
 class Invalid extends Error {}
 
-export function serializeAppState(state: AppState): string {
-  return JSON.stringify(state, null, 2);
+/** The backup file: the AppState's fields with `photos` alongside them. */
+export function serializeBackup({ state, photos }: Backup): string {
+  return JSON.stringify({ ...state, photos });
 }
 
-export function parseAppState(text: string): ParseResult {
+export function parseBackup(text: string): ParseResult {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return { ok: false, error: { kind: 'not-json' } };
   }
-  return validateAppState(raw);
+  return guard(() => {
+    const state = appState(raw);
+    return { ok: true, backup: { state, photos: photos((raw as Record<string, unknown>).photos, state) } };
+  });
 }
 
 /** Checks untrusted data (a backup file, a stored document) and rebuilds it as an AppState. */
 export function validateAppState(raw: unknown): { ok: true; state: AppState } | { ok: false; error: InvalidBackup } {
+  return guard(() => ({ ok: true, state: appState(raw) }));
+}
+
+function guard<T>(parse: () => T): T | { ok: false; error: InvalidBackup } {
   try {
-    return { ok: true, state: appState(raw) };
+    return parse();
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, error: { kind: 'invalid', detail: e.message } };
     throw e;
@@ -121,6 +138,20 @@ function challenge(raw: unknown, key: string, path: string): Challenge {
     lengthDays: count(c.lengthDays, `${path}.lengthDays`),
     items,
   };
+}
+
+const IMAGE_DATA_URL = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function photos(raw: unknown, state: AppState): PhotoDataUrls {
+  const result: PhotoDataUrls = {};
+  for (const [key, value] of Object.entries(record(raw, 'photos'))) {
+    const path = `photos.${key}`;
+    const parsed = parsePhotoKey(key) ?? fail(path, 'keyed like "<challenge id>/2026-01-31"');
+    if (!state.challenges[parsed.challengeId]) fail(path, 'for a known challenge');
+    if (typeof value !== 'string' || !IMAGE_DATA_URL.test(value)) fail(path, 'an image as a base64 data URL');
+    result[key as PhotoKey] = value;
+  }
+  return result;
 }
 
 function settings(raw: unknown): Settings {

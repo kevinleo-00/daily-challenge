@@ -1,14 +1,15 @@
-import { serializeAppState } from '../domain/backup';
+import { serializeBackup } from '../domain/backup';
 import { today } from '../domain/dates';
 import type { AppState } from '../domain/types';
+import { photoStore } from '../store/photos';
 
 /**
- * Hands the backup to the person. On iPhone the share sheet ("Save to Files")
- * is the reliable path; elsewhere fall back to a download link.
+ * Hands the backup, photos included, to the person. On iPhone the share sheet
+ * ("Save to Files") is the reliable path; elsewhere fall back to a download link.
  */
 export async function exportBackup(state: AppState): Promise<void> {
-  const name = `training-backup-${today()}.json`;
-  const blob = new Blob([serializeAppState(state)], { type: 'application/json' });
+  const name = `daily-challenge-backup-${today()}.json`;
+  const blob = new Blob([serializeBackup({ state, photos: await photoStore.exportAll() })], { type: 'application/json' });
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try {

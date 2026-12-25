@@ -1,6 +1,7 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
-import { type BackupError, parseAppState } from '../../domain/backup';
+import { type Backup, type BackupError, parseBackup } from '../../domain/backup';
 import { type AppState, type Language, LANGUAGES, THEME_IDS } from '../../domain/types';
+import { photoStore } from '../../store/photos';
 import { useAppState, useDispatch } from '../../store/react';
 import { exportBackup } from '../backupFile';
 import { Icon } from '../components/Icon';
@@ -98,7 +99,7 @@ function Backup({ state, onImported }: { state: AppState; onImported: () => Prom
   const dispatch = useDispatch();
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ file: string; state: AppState } | null>(null);
+  const [pending, setPending] = useState<{ file: string; backup: Backup } | null>(null);
   const [message, setMessage] = useState<{ kind: 'error'; error: BackupError } | { kind: 'ok' } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
 
@@ -113,10 +114,10 @@ function Backup({ state, onImported }: { state: AppState; onImported: () => Prom
     const file = e.currentTarget.files?.[0];
     e.currentTarget.value = '';
     if (!file) return;
-    const result = parseAppState(await file.text());
+    const result = parseBackup(await file.text());
     if (result.ok) {
       setMessage(null);
-      setPending({ file: file.name, state: result.state });
+      setPending({ file: file.name, backup: result.backup });
     } else {
       setMessage({ kind: 'error', error: result.error });
     }
@@ -155,10 +156,13 @@ function Backup({ state, onImported }: { state: AppState; onImported: () => Prom
           message={t.backup.replaceMessage(pending.file)}
           confirmLabel={t.backup.replaceConfirm}
           onClose={() => setPending(null)}
-          onConfirm={() => {
-            dispatch({ type: 'state/replace', state: pending.state });
+          onConfirm={async () => {
             setPending(null);
-            void onImported().then(() => setMessage({ kind: 'ok' }));
+            // Photos first: if storing them fails, the app state is left as it was.
+            await photoStore.replaceAll(pending.backup.photos);
+            dispatch({ type: 'state/replace', state: pending.backup.state });
+            await onImported();
+            setMessage({ kind: 'ok' });
           }}
         />
       )}

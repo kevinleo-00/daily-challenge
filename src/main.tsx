@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { idbPersistence, requestPersistentStorage } from './store/idbPersistence';
+import { photoStore } from './store/photos';
 import { StoreContext } from './store/react';
 import { createStore, type Notice } from './store/store';
 import { App } from './ui/App';
@@ -21,6 +22,8 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 
 const { notice } = await store.load().catch(() => ({ notice: { kind: 'storage-blocked' } satisfies Notice }));
 void requestPersistentStorage();
+// Photos load in the background; screens show them as soon as the index arrives.
+void photoStore.load();
 
 const syncDocument = () => {
   const { theme, language } = store.getState().settings;

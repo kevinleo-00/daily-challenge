@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { serializeAppState } from '../domain/backup';
 import { reduce } from '../domain/reducer';
 import { type AppState, emptyState } from '../domain/types';
 import { createStore, type Persistence } from './store';
@@ -30,7 +29,7 @@ describe('store', () => {
 
   it('restores a stored state', async () => {
     const stored = reduce(emptyState(), pixel);
-    const store = createStore(memory(JSON.parse(serializeAppState(stored))).persistence);
+    const store = createStore(memory(JSON.parse(JSON.stringify(stored))).persistence);
     await store.load();
     expect(store.getState()).toEqual(stored);
   });

@@ -2,11 +2,6 @@ import { addDays, formatDate } from '../domain/dates';
 import type { LocalDate, Locale } from '../domain/types';
 import type { I18n } from './i18n';
 
-/** 102.5 -> "102.5", 100 -> "100", 72.125 -> "72.13". */
-export function formatNumber(n: number): string {
-  return String(Math.round(n * 100) / 100);
-}
-
 export function dayLabel(date: LocalDate, today: LocalDate, { locale, t }: I18n): string {
   if (date === today) return t.dates.today;
   if (date === addDays(today, -1)) return t.dates.yesterday;
@@ -19,10 +14,10 @@ export function shortDate(date: LocalDate, locale: Locale): string {
   return formatDate(date, locale, { month: 'short', day: 'numeric' });
 }
 
-/** Parses what a person typed in a number field; accepts a comma decimal separator. */
-export function parseNumberInput(text: string): number | null {
-  const normalized = text.trim().replace(',', '.');
-  if (normalized === '') return null;
-  const n = Number(normalized);
-  return Number.isFinite(n) && n >= 0 ? n : null;
+/** A challenge's span the way the reader's locale writes a range, like "Dec 1 – 20, 2026". */
+export function dateRange(start: LocalDate, end: LocalDate, locale: Locale): string {
+  const format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return format.formatRange(utcDate(start), utcDate(end));
 }
+
+const utcDate = (date: LocalDate) => new Date(`${date}T00:00:00Z`);

@@ -52,6 +52,7 @@
   --done: #52d65a;
   --done-soft: rgba(82, 214, 90, 0.2);
   --danger: #ff5a5a;
+  --danger-soft: rgba(255, 90, 90, 0.2);
   --dock-bg: #0a0a2a;
   --sheet-bg: #182a84;
   --sheet-cell: #0c1658;
@@ -138,7 +139,7 @@
 
 /* Every tappable thing presses down one pixel instead of fading. */
 :root[data-theme='pixel']
-  :is(.button, .chip, .icon-button, .theme-option, .pick, .action):active {
+  :is(.button, .chip, .icon-button, .theme-option, .pick, .action, a.day-cell, .photo-thumb, .photo-add, .add-row):active {
   opacity: 1;
   transform: translate(1px, 1px);
 }
@@ -231,7 +232,10 @@
 
 :root[data-theme='pixel'] .field,
 :root[data-theme='pixel'] .group-title,
-:root[data-theme='pixel'] .sheet-section h3 {
+:root[data-theme='pixel'] .sheet-section h3,
+:root[data-theme='pixel'] .eyebrow,
+:root[data-theme='pixel'] .status-pill,
+:root[data-theme='pixel'] .tile-label {
   font-weight: 400;
   letter-spacing: 0.04em;
 }
@@ -242,8 +246,121 @@
   gap: 14px;
 }
 
-:root[data-theme='pixel'] :is(.card-title, .empty-title, .pick-title, .theme-name) {
+:root[data-theme='pixel']
+  :is(.card-title, .empty-title, .pick-title, .theme-name, .item-head h2, .finished-title, .viewer-bar h2, .photo-caption, .add-row) {
   font-weight: 400;
+}
+
+/* ---------- Day ---------- */
+
+:root[data-theme='pixel'] .number-field {
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+:root[data-theme='pixel'] .chip:disabled {
+  opacity: 0.45;
+  transform: none;
+}
+
+:root[data-theme='pixel'] .chip.undo {
+  color: var(--text-2);
+}
+
+/* The ring becomes a dial of blocks: square ends, with gaps cut in the card's color. */
+:root[data-theme='pixel'] .ring-fill {
+  stroke-linecap: butt;
+  transition: none;
+}
+
+:root[data-theme='pixel'] .ring-ticks {
+  display: inline;
+  stroke: var(--surface);
+  stroke-width: 12;
+}
+
+:root[data-theme='pixel'] :is(.ring-text, .day-hero-reps, .item-count strong, .tile-value, .day-cell, .photo-add-title) {
+  font-weight: 400;
+}
+
+:root[data-theme='pixel'] .status-pill {
+  box-shadow: var(--frame-thin);
+}
+
+/* Bars are HP gauges: framed, with segmented fill. */
+:root[data-theme='pixel'] .bar {
+  height: 12px;
+  background: var(--surface-2);
+  box-shadow: var(--frame-thin);
+}
+
+:root[data-theme='pixel'] .bar > span {
+  background: repeating-linear-gradient(to right, var(--accent) 0 6px, #c89a1e 6px 8px);
+  transition: none;
+}
+
+:root[data-theme='pixel'] .item-card[data-done='true'] .bar > span {
+  background: repeating-linear-gradient(to right, var(--done) 0 6px, #2f9a38 6px 8px);
+}
+
+:root[data-theme='pixel'] .photo-frame {
+  box-shadow: var(--frame-thin);
+}
+
+:root[data-theme='pixel'] .photo-add {
+  border: 2px dashed var(--border);
+}
+
+/* ---------- Calendar ---------- */
+
+:root[data-theme='pixel'] .tiles {
+  gap: 12px;
+}
+
+:root[data-theme='pixel'] .day-cell {
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme='pixel'] .day-cell[data-status='upcoming'] {
+  box-shadow: inset 0 0 0 2px var(--border);
+  background: transparent;
+}
+
+:root[data-theme='pixel'] .day-cell.today {
+  box-shadow: var(--frame-thin), inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+}
+
+:root[data-theme='pixel'] .legend-swatch[data-status='upcoming'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+/* ---------- Photos ---------- */
+
+:root[data-theme='pixel'] .photo-thumb {
+  box-shadow: var(--frame-thin);
+}
+
+:root[data-theme='pixel'] .photo-thumb[aria-pressed='true'] {
+  outline: 0;
+  box-shadow: 0 -3px 0 var(--accent), 0 3px 0 var(--accent), -3px 0 0 var(--accent), 3px 0 0 var(--accent);
+}
+
+:root[data-theme='pixel'] .viewer {
+  background: var(--bg);
+  animation-timing-function: steps(3, end);
+}
+
+:root[data-theme='pixel'] .viewer-bar {
+  border-bottom: 3px solid var(--frame);
+}
+
+:root[data-theme='pixel'] .viewer-footer {
+  border-top: 3px solid var(--frame);
+  border-bottom: 0;
 }
 
 /* ---------- Sheets ---------- */

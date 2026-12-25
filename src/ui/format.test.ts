@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { day } from '../domain/testing';
-import { dayLabel, shortDate } from './format';
+import { dateRange, dayLabel, shortDate } from './format';
 import { i18n } from './i18n';
 
 const today = day('2026-11-25'); // a Wednesday
@@ -24,5 +24,11 @@ describe('format', () => {
     expect(shortDate(day('2026-11-20'), 'en')).toBe('Nov 20');
     expect(shortDate(day('2026-11-20'), 'zh-Hans')).toBe('11月20日');
     expect(shortDate(day('2026-11-20'), 'ko')).toBe('11월 20일');
+  });
+
+  it('formats a date range the way each locale writes one', () => {
+    expect(dateRange(day('2026-12-01'), day('2027-02-13'), 'en')).toMatch(/^Dec 1, 2026\s–\sFeb 13, 2027$/);
+    expect(dateRange(day('2026-12-01'), day('2026-12-20'), 'en')).toMatch(/^Dec 1\s–\s20, 2026$/);
+    expect(dateRange(day('2026-12-01'), day('2026-12-20'), 'ja')).toContain('～');
   });
 });

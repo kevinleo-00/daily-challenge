@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { challengeSummary, challengeTiming } from '../../domain/challenge';
+import type { Challenge, LocalDate } from '../../domain/types';
+import { useAppState } from '../../store/react';
+import { ChallengeEditor } from '../components/ChallengeEditor';
+import { DayView } from '../components/DayView';
+import { NoChallenge } from '../components/NoChallenge';
+import { useI18n } from '../i18n';
+import { href } from '../route';
+import { useActiveChallenge } from '../useActiveChallenge';
+import { useToday } from '../useToday';
+
+export function TodayScreen() {
+  const challenge = useActiveChallenge();
+  const today = useToday();
+  const { t } = useI18n();
+
+  if (!challenge) {
+    return (
+      <>
+        <header className="screen-header">
+          <h1>{t.tabs.today}</h1>
+        </header>
+        <NoChallenge />
+      </>
+    );
+  }
+
+  const timing = challengeTiming(challenge, today);
+  const eyebrow =
+    timing.kind === 'during'
+      ? t.today.dayOf(timing.day, challenge.lengthDays)
+      : timing.kind === 'before'
+        ? t.today.startsIn(timing.startsIn)
+        : t.today.finished;
+
+  return (
+    <>
+      <header className="screen-header title-header">
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{challenge.name}</h1>
+      </header>
+      {timing.kind === 'during' && <DayView challenge={challenge} date={today} day={timing.day} today={today} />}
+      {timing.kind === 'before' && <DayView challenge={challenge} date={challenge.startDate} day={1} today={today} />}
+      {timing.kind === 'after' && <Finished challenge={challenge} today={today} />}
+    </>
+  );
+}
+
+function Finished({ challenge, today }: { challenge: Challenge; today: LocalDate }) {
+  const { logs } = useAppState();
+  const { t } = useI18n();
+  const [creating, setCreating] = useState(false);
+  const summary = challengeSummary(challenge, logs, today);
+  return (
+    <section className="card finished stack">
+      <h2 className="finished-title">{summary.missed === 0 ? t.today.completeTitle : t.today.overTitle}</h2>
+      <p className="muted">{t.today.finishedBody(summary.done, challenge.lengthDays)}</p>
+      <a className="button secondary" href={href({ name: 'calendar' })}>
+        {t.today.seeCalendar}
+      </a>
+      <button type="button" className="button" onClick={() => setCreating(true)}>
+        {t.today.startAnother}
+      </button>
+      {creating && <ChallengeEditor onClose={() => setCreating(false)} />}
+    </section>
+  );
+}

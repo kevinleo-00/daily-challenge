@@ -2,7 +2,10 @@ import { useI18n } from '../i18n';
 import { href, type Route } from '../route';
 import { Icon, type IconName } from './Icon';
 
-const tabs: { name: 'settings'; icon: IconName; matches: Route['name'][] }[] = [
+const tabs: { name: 'today' | 'calendar' | 'photos' | 'settings'; icon: IconName; matches: Route['name'][] }[] = [
+  { name: 'today', icon: 'flame', matches: ['today'] },
+  { name: 'calendar', icon: 'calendar', matches: ['calendar', 'day'] },
+  { name: 'photos', icon: 'image', matches: ['photos'] },
   { name: 'settings', icon: 'gear', matches: ['settings'] },
 ];
 

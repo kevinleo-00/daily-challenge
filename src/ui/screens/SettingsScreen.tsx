@@ -1,11 +1,14 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { type Backup, type BackupError, parseBackup } from '../../domain/backup';
-import { type AppState, type Language, LANGUAGES, THEME_IDS } from '../../domain/types';
+import { lastDay } from '../../domain/challenge';
+import { type AppState, type Challenge, type Language, LANGUAGES, THEME_IDS } from '../../domain/types';
 import { photoStore } from '../../store/photos';
 import { useAppState, useDispatch } from '../../store/react';
 import { exportBackup } from '../backupFile';
 import { Icon } from '../components/Icon';
-import { ConfirmSheet } from '../components/Sheet';
+import { ChallengeEditor } from '../components/ChallengeEditor';
+import { ActionSheet, ConfirmSheet } from '../components/Sheet';
+import { dateRange } from '../format';
 import { deviceLanguages, LANGUAGE_NAMES, type Messages, resolveLocale, useI18n } from '../i18n';
 
 export function SettingsScreen({ onImported }: { onImported: () => Promise<void> }) {
@@ -19,6 +22,8 @@ export function SettingsScreen({ onImported }: { onImported: () => Promise<void>
       <header className="screen-header">
         <h1>{t.tabs.settings}</h1>
       </header>
+
+      <Challenges state={state} />
 
       <section className="group">
         <h2 className="group-title">{t.settings.appearance}</h2>
@@ -50,6 +55,76 @@ export function SettingsScreen({ onImported }: { onImported: () => Promise<void>
       <Backup state={state} onImported={onImported} />
 
     </>
+  );
+}
+
+function Challenges({ state }: { state: AppState }) {
+  const dispatch = useDispatch();
+  const { locale, t } = useI18n();
+  const [selected, setSelected] = useState<Challenge | null>(null);
+  const [editing, setEditing] = useState<Challenge | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Challenge | null>(null);
+  const challenges = Object.values(state.challenges);
+
+  return (
+    <section className="group">
+      <h2 className="group-title">{t.settings.challenges}</h2>
+      {challenges.length > 0 && (
+        <div className="card choice-list" role="radiogroup" aria-label={t.settings.challenges}>
+          {challenges.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              className="choice two-line"
+              aria-checked={state.activeChallengeId === c.id}
+              onClick={() => setSelected(c)}
+            >
+              <span className="choice-label">
+                <span className="choice-title">{c.name}</span>
+                <span className="choice-detail">{t.settings.challengeDetail(dateRange(c.startDate, lastDay(c), locale), c.items.length)}</span>
+              </span>
+              <Icon name="check" size={20} />
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="button secondary new-challenge" onClick={() => setEditing('new')}>
+        <Icon name="plus" size={20} />
+        {t.settings.newChallenge}
+      </button>
+
+      {selected && (
+        <ActionSheet
+          title={selected.name}
+          onClose={() => setSelected(null)}
+          actions={[
+            {
+              label: t.settings.activate,
+              icon: 'check',
+              disabled: state.activeChallengeId === selected.id,
+              onSelect: () => dispatch({ type: 'challenge/activate', id: selected.id }),
+            },
+            { label: t.settings.edit, icon: 'edit', onSelect: () => setEditing(selected) },
+            { label: t.settings.delete, icon: 'trash', danger: true, onSelect: () => setDeleting(selected) },
+          ]}
+        />
+      )}
+      {editing && <ChallengeEditor {...(editing === 'new' ? {} : { challenge: editing })} onClose={() => setEditing(null)} />}
+      {deleting && (
+        <ConfirmSheet
+          title={t.settings.deleteTitle}
+          message={t.settings.deleteMessage(deleting.name)}
+          confirmLabel={t.settings.delete}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => {
+            dispatch({ type: 'challenge/delete', id: deleting.id });
+            void photoStore.removeChallenge(deleting.id);
+            setDeleting(null);
+          }}
+        />
+      )}
+    </section>
   );
 }
 
@@ -92,15 +167,15 @@ function LanguagePicker({ language }: { language: Language }) {
   );
 }
 
-const backupErrorText = (error: BackupError, t: Messages) =>
-  error.kind === 'not-json' ? t.backup.notJson : t.backup.invalid(error.detail);
+const backupErrorText = (error: BackupError | { kind: 'restore-failed' }, t: Messages) =>
+  error.kind === 'not-json' ? t.backup.notJson : error.kind === 'invalid' ? t.backup.invalid(error.detail) : t.backup.restoreFailed;
 
 function Backup({ state, onImported }: { state: AppState; onImported: () => Promise<void> }) {
   const dispatch = useDispatch();
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ file: string; backup: Backup } | null>(null);
-  const [message, setMessage] = useState<{ kind: 'error'; error: BackupError } | { kind: 'ok' } | null>(null);
+  const [message, setMessage] = useState<{ kind: 'error'; error: BackupError | { kind: 'restore-failed' } } | { kind: 'ok' } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -153,13 +228,21 @@ function Backup({ state, onImported }: { state: AppState; onImported: () => Prom
       {pending && (
         <ConfirmSheet
           title={t.backup.replaceTitle}
-          message={t.backup.replaceMessage(pending.file)}
+          message={t.backup.replaceMessage(
+            pending.file,
+            Object.keys(pending.backup.state.challenges).length,
+            Object.keys(pending.backup.photos).length,
+          )}
           confirmLabel={t.backup.replaceConfirm}
           onClose={() => setPending(null)}
           onConfirm={async () => {
             setPending(null);
             // Photos first: if storing them fails, the app state is left as it was.
-            await photoStore.replaceAll(pending.backup.photos);
+            try {
+              await photoStore.replaceAll(pending.backup.photos);
+            } catch {
+              return setMessage({ kind: 'error', error: { kind: 'restore-failed' } });
+            }
             dispatch({ type: 'state/replace', state: pending.backup.state });
             await onImported();
             setMessage({ kind: 'ok' });

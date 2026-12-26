@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Daily Challenge - proposed Today and Calendar</title>
+<style>
+:root{--bg:#f2f2f7;--surface:#fff;--surface-2:#e9e9ef;--text:#111114;--text-2:#64646b;--accent:#1d6fd6;--accent-2:#5b4ff5;--accent-soft:rgba(29,111,214,.12);--done:#15803d;--done-soft:rgba(21,128,61,.12);--danger:#d62d2d;--danger-soft:rgba(214,45,45,.1);--on-accent:#fff;--radius:20px;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(17,17,20,.06);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;--hero:linear-gradient(135deg,#1d6fd6 0%,#5b4ff5 100%)}
+.dark{--bg:#000;--surface:#1c1c1e;--surface-2:#2c2c2e;--text:#f2f2f7;--text-2:#9a9aa1;--accent:#4a97f2;--accent-2:#7d73ff;--accent-soft:rgba(74,151,242,.18);--done:#32c15c;--done-soft:rgba(50,193,92,.16);--danger:#ff5a52;--danger-soft:rgba(255,90,82,.18);--shadow:none;--hero:linear-gradient(135deg,#1b4f9c 0%,#3b2fb0 100%)}
+*{box-sizing:border-box}body{margin:0;background:#888;font-family:var(--font);display:flex;gap:24px;padding:24px;flex-wrap:wrap}
+.phone{width:393px;height:852px;background:var(--bg);color:var(--text);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #1a1a1a}
+.scroll{padding:62px 16px 120px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:end}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--text-2);text-transform:uppercase}
+h1{margin:2px 0 0;font-size:32px;letter-spacing:-.02em}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow);font-size:18px}
+.hero{background:var(--hero);color:#fff;border-radius:28px;padding:20px;display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;box-shadow:0 12px 30px rgba(45,70,200,.28)}
+.ring{width:132px;height:132px}.ring .t{stroke:rgba(255,255,255,.22)}.ring .f{stroke:#fff;stroke-linecap:round}
+.ring text{fill:#fff;font:800 26px var(--font);dominant-baseline:central;text-anchor:middle}
+.ring .s{font:600 10px var(--font);fill:rgba(255,255,255,.8);letter-spacing:.06em}
+.big{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}.big small{font-size:17px;opacity:.75;font-weight:600}
+.stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:var(--surface);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.strip div{display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--text-2);font-weight:600}
+.strip i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.d{background:var(--done);color:#fff}.m{background:var(--danger-soft);color:var(--danger)}.now{box-shadow:inset 0 0 0 2.5px var(--accent);color:var(--accent)}.up{background:var(--surface-2);color:var(--text-2)}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:grid;gap:12px}
+.head{display:flex;align-items:center;gap:12px}.ico{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:20px}
+.done .ico{background:var(--done-soft)}
+.name{font-weight:700;font-size:17px}.sub{font-size:13px;color:var(--text-2)}
+.count{margin-left:auto;text-align:right;font-weight:800;font-size:24px;letter-spacing:-.02em}.count small{font-size:14px;color:var(--text-2);font-weight:600}
+.done .count{color:var(--done)}
+.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.done .bar span{background:var(--done)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:8px}
+.chip{height:44px;border-radius:14px;border:0;background:var(--accent-soft);color:var(--accent);font:700 16px var(--font)}
+.chip.p{background:var(--accent);color:#fff}.chip.u{background:var(--surface-2);color:var(--text-2)}
+.check{margin-left:auto;background:var(--done);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.tab{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:24px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.12);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font-size:11px;font-weight:600;color:var(--text-2)}
+.tab b{display:block;font-size:20px;margin-bottom:2px}.tab .on{color:var(--accent)}
+.toast{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.toast u{text-decoration:none;color:var(--accent-2);margin-left:10px}
+.label{width:100%;color:#fff;font:600 15px var(--font);margin:0 0 -12px}
+</style></head><body>
+<p class="label">Proposed Today screen - light and dark (Classic theme). Mockup only; emoji stand in for the app's own line icons.</p>
+<div class="phone"><div class="scroll">
+  <div class="top"><div><div class="eyebrow">Day 21 of 75 · Fri, Dec 26</div><h1>75-day challenge</h1></div></div>
+  <section class="hero">
+    <svg class="ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42" fill="none" stroke-width="10"/><circle class="f" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-dasharray="263.9" stroke-dashoffset="97.6" transform="rotate(-90 50 50)"/><text x="50" y="46">63%</text><text class="s" x="50" y="66">TODAY</text></svg>
+    <div><div class="big">190<small> / 300 reps</small></div><div style="opacity:.85;margin-top:4px;font-size:15px">110 to go - you've got this</div>
+      <div class="stats"><span class="pill">🔥 7-day streak</span><span class="pill">28% of challenge</span></div></div>
+  </section>
+  <div class="strip"><div>M<i class="d">15</i></div><div>T<i class="d">16</i></div><div>W<i class="d">17</i></div><div>T<i class="d">18</i></div><div>F<i class="d">19</i></div><div>S<i class="d">20</i></div><div>S<i class="now">21</i></div></div>
+  <section class="card"><div class="head"><div class="ico">💪</div><div><div class="name">Push-ups</div><div class="sub">40 to go</div></div><div class="count">60<small> / 100</small></div></div>
+    <div class="bar"><span style="width:60%"></span></div>
+    <div class="acts"><button class="chip">+10</button><button class="chip">+25</button><button class="chip">Other</button><button class="chip u">↶</button></div></section>
+  <section class="card done"><div class="head"><div class="ico">✅</div><div><div class="name">Sit-ups</div><div class="sub">Target hit</div></div><div class="count">100<small> / 100</small></div></div>
+    <div class="bar"><span style="width:100%"></span></div></section>
+  <section class="card"><div class="head"><div class="ico">🦵</div><div><div class="name">Squats</div><div class="sub">70 to go</div></div><div class="count">30<small> / 100</small></div></div>
+    <div class="bar"><span style="width:30%"></span></div></section>
+</div>
+<div class="toast">+25 push-ups<u>Undo</u></div>
+<nav class="tab"><span class="on"><b>🔥</b>Today</span><span><b>🗓</b>Calendar</span><span><b>🖼</b>Photos</span><span><b>⚙︎</b>Settings</span></nav>
+</div><div class="phone dark"><div class="scroll">
+  <div class="top"><div><div class="eyebrow">Day 21 of 75 · Fri, Dec 26</div><h1>75-day challenge</h1></div></div>
+  <section class="hero">
+    <svg class="ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42" fill="none" stroke-width="10"/><circle class="f" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-dasharray="263.9" stroke-dashoffset="97.6" transform="rotate(-90 50 50)"/><text x="50" y="46">63%</text><text class="s" x="50" y="66">TODAY</text></svg>
+    <div><div class="big">190<small> / 300 reps</small></div><div style="opacity:.85;margin-top:4px;font-size:15px">110 to go - you've got this</div>
+      <div class="stats"><span class="pill">🔥 7-day streak</span><span class="pill">28% of challenge</span></div></div>
+  </section>
+  <div class="strip"><div>M<i class="d">15</i></div><div>T<i class="d">16</i></div><div>W<i class="d">17</i></div><div>T<i class="d">18</i></div><div>F<i class="d">19</i></div><div>S<i class="d">20</i></div><div>S<i class="now">21</i></div></div>
+  <section class="card"><div class="head"><div class="ico">💪</div><div><div class="name">Push-ups</div><div class="sub">40 to go</div></div><div class="count">60<small> / 100</small></div></div>
+    <div class="bar"><span style="width:60%"></span></div>
+    <div class="acts"><button class="chip">+10</button><button class="chip">+25</button><button class="chip">Other</button><button class="chip u">↶</button></div></section>
+  <section class="card done"><div class="head"><div class="ico">✅</div><div><div class="name">Sit-ups</div><div class="sub">Target hit</div></div><div class="count">100<small> / 100</small></div></div>
+    <div class="bar"><span style="width:100%"></span></div></section>
+  <section class="card"><div class="head"><div class="ico">🦵</div><div><div class="name">Squats</div><div class="sub">70 to go</div></div><div class="count">30<small> / 100</small></div></div>
+    <div class="bar"><span style="width:30%"></span></div></section>
+</div>
+<div class="toast">+25 push-ups<u>Undo</u></div>
+<nav class="tab"><span class="on"><b>🔥</b>Today</span><span><b>🗓</b>Calendar</span><span><b>🖼</b>Photos</span><span><b>⚙︎</b>Settings</span></nav>
+</div>
+</body></html>

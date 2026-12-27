@@ -26,7 +26,7 @@ Request: Modernize the UI of the 100 days challenge app (Daily Challenge PWA) so
 | 05 | Week strip on Today | blocked | | |
 | 06 | Refreshed exercise cards | blocked | | |
 | 07 | Logging feedback - toast, vibration, day-complete celebration | blocked | | |
-| 08 | Floating tab bar | ready | | |
+| 08 | Floating tab bar | merged | engineer/ui-modernize-t08 | see git log (fast-forwarded) |
 | 09 | Calendar refresh | ready | | |
 | 10 | Empty and finished states | blocked | | |
 | 11 | Sheets and inputs | ready | | |
@@ -46,3 +46,4 @@ status: blocked | ready | in-progress | merged | failed
 - 2026-12-26: Owner changed the plan: one Developer chat per ticket. Tickets 01 and 02 landed on the integration branch; 03 to 12 go to separate chats.
 - 2026-12-26: Ticket 02 adds `day.repsOf`, `today.weekLabel`, and `today.statDays`/`statLongest`/`statPercent` beyond the design's key list, for the hero numerals, the week strip's list name, and the finished card's stat labels. `src/ui/i18n/catalogs.test.ts` checks every catalog has exactly the English keys.
 - 2026-12-26: Ticket 01 notes for later tickets. The focus ring is an outline (`--focus-ring: 3px solid var(--accent)`, `--focus-offset`), not the box-shadow sketched in the design, so it never fights the card shadows or Pixel frames that already use `box-shadow`. Custom properties cannot fall back by declaring twice (any value is valid at parse time), so color-mix tokens get their solid value in the token block and the color-mix value inside `@supports (color: color-mix(...))`. Reduced motion zeroes `--dur-1`/`--dur-2` and forces every transition and animation off. Pixel sets `--elev-1`/`--elev-2` to its window frame and `--hero-bg` to its flat window color. WebKit's Tab key reaches only text fields, so `e2e/a11y.spec.ts` focuses controls directly after a reload (keyboard modality); `e2e/seed.ts` is a shared helper that imports the fixture.
+- 2026-12-26: Ticket 08 notes. The active tab's pill is the tab's own SVG (padding, radius, `--accent-soft` background), so the markup and Pixel's `.tab > span` cursor selectors are unchanged and TabBar.tsx needed no edit. The bar sits at `max(12px, safe-bottom - 12px)`, inset by `--gutter` and capped at the content column. For ticket 12: `theme-pixel.css` still gives `.dock` only a `border-top` frame, so the floating Pixel bar has no side or bottom frame. Parallel e2e runs collide on port 4173 (and `reuseExistingServer` can silently test another worktree's build); ticket 08 ran Playwright through a scratch config on another port.

@@ -91,11 +91,11 @@ export function CalendarScreen() {
             );
           })}
         </ol>
-        <ul className="legend" aria-hidden="true">
-          {(['done', 'missed', 'in-progress', 'upcoming'] as const).map((status) => (
-            <li key={status}>
-              <span className="legend-swatch" data-status={status} />
-              {t.status[status]}
+        <ul className="legend">
+          {(['done', 'missed', 'today', 'upcoming'] as const).map((state) => (
+            <li key={state}>
+              <span className="legend-swatch" data-status={state} aria-hidden="true" />
+              {t.calendar.legend[state]}
             </li>
           ))}
         </ul>

@@ -27,7 +27,7 @@ Request: Modernize the UI of the 100 days challenge app (Daily Challenge PWA) so
 | 06 | Refreshed exercise cards | blocked | | |
 | 07 | Logging feedback - toast, vibration, day-complete celebration | blocked | | |
 | 08 | Floating tab bar | merged | engineer/ui-modernize-t08 | see git log (fast-forwarded) |
-| 09 | Calendar refresh | ready | | |
+| 09 | Calendar refresh | merged | engineer/ui-modernize-t09 | see git log (fast-forwarded) |
 | 10 | Empty and finished states | blocked | | |
 | 11 | Sheets and inputs | ready | | |
 | 12 | Pixel pass and final accessibility audit | blocked | | |

@@ -2,7 +2,7 @@
 
 Request: Modernize the UI of the 100 days challenge app (Daily Challenge PWA) so it looks and feels like a modern app.
 
-- phase: approval
+- phase: tickets
 - track: large
 - base branch: main @ 78e1d3e8f4d8fc38a36fd94d5e8f65ff64946047
 - integration branch: engineer/ui-modernize
@@ -13,11 +13,24 @@ Request: Modernize the UI of the 100 days challenge app (Daily Challenge PWA) so
 
 | date | approver | DESIGN.md sha256 | note |
 | --- | --- | --- | --- |
+| 2026-12-26 | owner, via Plannotator gate (`{"decision":"approved"}`, exit 0) | 2af2ed405038ac6e2d161b11debd2d7c85355ab80abe00d7748044f47bf4e5a4 | approved as committed in f2844d3 |
 
 ## Tickets
 
 | id | title | status | worker branch | merge commit |
 | --- | --- | --- | --- | --- |
+| 01 | Design tokens v2 and accessibility baseline | ready | | |
+| 02 | Strings and derived stats contract | ready | | |
+| 03 | Fix the desktop photo viewer and compare view | ready | | |
+| 04 | Today hero | blocked | | |
+| 05 | Week strip on Today | blocked | | |
+| 06 | Refreshed exercise cards | blocked | | |
+| 07 | Logging feedback - toast, vibration, day-complete celebration | blocked | | |
+| 08 | Floating tab bar | blocked | | |
+| 09 | Calendar refresh | blocked | | |
+| 10 | Empty and finished states | blocked | | |
+| 11 | Sheets and inputs | blocked | | |
+| 12 | Pixel pass and final accessibility audit | blocked | | |
 
 status: blocked | ready | in-progress | merged | failed
 
@@ -28,3 +41,5 @@ status: blocked | ready | in-progress | merged | failed
 - 2026-12-26: The coordinator stopped without answering requirements question 1, and the run told the engineer to decide. The engineer took the recommended answer on every requirements question (iOS-native evolution with a bold Today hero; Pixel via tokens; desktop stays a phone column; no new dependencies; vibrate only where supported). Each is listed as an engineer default in SPEC.md and DESIGN.md for the owner to overturn at design review.
 - 2026-12-26: interrogate not run on the design: no persistence, concurrency, or security change.
 - 2026-12-26: plannotator design gate opened and was stopped at the 2-hour background limit with no decision. Fallback: DESIGN.md path and summary sent to the coordinator; waiting for an explicit "approved". Tickets (Phase 4) not written yet.
+- 2026-12-26: Design gate reopened in Plannotator and approved by the owner (hash above). The engineer defaults in SPEC.md and DESIGN.md stand.
+- 2026-12-26: 12 tickets written in tickets/. Numbering differs from the draft Ticket column in DESIGN.md's findings table: strings and derived stats became their own contract ticket (02), so finding 1 is ticket 03, finding 2 is 04, 4 is 05, 5 is 06, 3 is 07, 6 is 08, 7 is 09, 8 is 10, 9 is 11, the Pixel pass is 12; findings 10 and 11 stay in 01. Write scopes in styles.css are by section so parallel tickets do not overlap. Graph validated: no cycles, all blockers exist, no write-scope overlap between tickets that can run together. Breakdown waits for the owner's OK before implementation.

@@ -123,6 +123,21 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
         await tab(t.tabs.today).click();
         await expect(page.getByText(t.today.overTitle)).toBeVisible();
         await shot('18-today-finished');
+
+        // Log the finished challenge's three missed days, so Today shows the no-missed-days card.
+        const pastStart = addDays(toLocalDate(new Date()), -60);
+        for (const day of [28, 29, 30]) {
+          await tab(t.tabs.calendar).click();
+          await page.getByRole('link', { name: t.calendar.cell(day, shortDate(addDays(pastStart, day - 1), locale), t.status.missed) }).click();
+          await page.getByRole('button', { name: t.day.customLabel(firstItem!) }).click();
+          const sheet = page.getByRole('dialog', { name: t.day.customTitle(firstItem!) });
+          await sheet.getByLabel(t.day.reps).fill('100');
+          await sheet.getByRole('button', { name: t.common.add }).click();
+          await expect(sheet).toHaveCount(0);
+        }
+        await tab(t.tabs.today).click();
+        await expect(page.getByText(t.today.completeTitle)).toBeVisible();
+        await shot('19-today-finished-complete');
       });
     });
   }

@@ -166,7 +166,10 @@
 }
 
 :root[data-theme='pixel'] .dock {
-  border-top: 3px solid var(--frame);
+  border: 0;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-theme='pixel'] .tab {
@@ -195,9 +198,13 @@
   box-shadow: var(--frame-thin);
 }
 
+/* Disabled is a grayed-out menu item: solid, dim text, framed in the border color, no bevel. */
 :root[data-theme='pixel'] .button:disabled {
-  opacity: 0.45;
+  opacity: 1;
   transform: none;
+  background: var(--surface-2);
+  color: var(--text-2);
+  box-shadow: 0 -2px 0 var(--border), 0 2px 0 var(--border), -2px 0 0 var(--border), 2px 0 0 var(--border);
 }
 
 :root[data-theme='pixel'] .chip {
@@ -301,6 +308,53 @@
   box-shadow: var(--frame-thin);
 }
 
+/* The hero ring fills like every Pixel gauge: yellow, then green once the day is done. */
+:root[data-theme='pixel'] .day-hero .ring-fill {
+  stroke: var(--accent);
+}
+
+:root[data-theme='pixel'] .day-hero .ring[data-complete='true'] .ring-fill {
+  stroke: var(--done);
+}
+
+/* Day complete, stepped: the ring holds still and a yellow check block pops in, holds, and is gone. */
+:root[data-theme='pixel'] .day-hero[data-celebrate] .ring {
+  animation: none;
+}
+
+:root[data-theme='pixel'] .hero-burst {
+  background: var(--accent);
+  color: var(--on-accent);
+  animation: pixel-burst 1100ms steps(1, end);
+}
+
+@keyframes pixel-burst {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+  }
+}
+
+/* Icon tiles are framed slots, like the chips beside them. */
+:root[data-theme='pixel'] :is(.item-tile, .empty-icon, .finished-icon) {
+  background: var(--surface-2);
+  box-shadow: var(--frame-thin);
+}
+
+:root[data-theme='pixel'] .finished-stats {
+  box-shadow: var(--frame-thin);
+}
+
+:root[data-theme='pixel'] .finished-stat + .finished-stat,
+:root[data-theme='pixel'] .tile + .tile {
+  border-left-width: 2px;
+}
+
 /* Bars are HP gauges: framed, with segmented fill. */
 :root[data-theme='pixel'] .bar {
   height: 12px;
@@ -321,14 +375,21 @@
   box-shadow: var(--frame-thin);
 }
 
+:root[data-theme='pixel'] .photo-caption {
+  background: rgba(10, 10, 42, 0.75);
+}
+
 :root[data-theme='pixel'] .photo-add {
   border: 2px dashed var(--border);
 }
 
 /* ---------- Calendar ---------- */
 
+/* The stat row is one window, split by the window's rules. */
 :root[data-theme='pixel'] .tiles {
-  gap: 12px;
+  padding: 10px 0;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 :root[data-theme='pixel'] .day-cell {
@@ -348,6 +409,11 @@
 :root[data-theme='pixel'] .day-cell.today {
   box-shadow: var(--frame-thin), inset 0 0 0 2px var(--accent);
   color: var(--accent);
+}
+
+/* A done cell is told apart by its green number; its swatch has no number, so it gets a green frame instead. */
+:root[data-theme='pixel'] .legend-swatch[data-status='done'] {
+  box-shadow: inset 0 0 0 2px var(--done);
 }
 
 :root[data-theme='pixel'] .legend-swatch[data-status='upcoming'] {
@@ -386,9 +452,23 @@
 
 /* ---------- Sheets ---------- */
 
+/* Framed on top and on both sides, which show where the sheet is narrower than the window (desktop). */
 :root[data-theme='pixel'] .sheet {
-  box-shadow: 0 -3px 0 var(--frame);
+  box-shadow: 0 -3px 0 var(--frame), -3px 0 0 var(--frame), 3px 0 0 var(--frame);
   animation-timing-function: steps(4, end);
+}
+
+:root[data-theme='pixel'] .sheet-backdrop {
+  animation-timing-function: steps(2, end);
+}
+
+/* Typed digits cast the title's hard drop shadow and the placeholder stays flat, so they differ by more than color. */
+:root[data-theme='pixel'] .sheet:not(.tall) .field > .number-field {
+  text-shadow: 2px 2px 0 #000;
+}
+
+:root[data-theme='pixel'] .sheet:not(.tall) .field > .number-field::placeholder {
+  text-shadow: none;
 }
 
 :root[data-theme='pixel'] .sheet-header h2 {
@@ -410,11 +490,6 @@
 }
 
 /* ---------- Settings ---------- */
-
-
-
-
-
 
 :root[data-theme='pixel'] :is(.plain-list li + li, .choice + .choice) {
   border-color: var(--border);
@@ -450,4 +525,23 @@
 
 :root[data-theme='pixel'] .choice[aria-checked='true'] .choice-label::before {
   left: 0;
+}
+
+/* ---------- Toast ---------- */
+
+/* The toast is a message window, framed in the window colors, not an inverse bar. */
+:root[data-theme='pixel'] .toast {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+:root[data-theme='pixel'] .toast p {
+  font-weight: 400;
+}
+
+:root[data-theme='pixel'] .toast-action {
+  background: var(--surface-2);
+  font-weight: 400;
+  box-shadow: var(--frame-thin);
 }

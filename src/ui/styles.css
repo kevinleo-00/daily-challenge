@@ -1208,6 +1208,17 @@ a.day-cell:active {
   opacity: 0.7;
 }
 
+/* A cell is about 42 px on a 393 px phone; its hit area reaches halfway into the gap, past 44 px. */
+a.day-cell {
+  position: relative;
+}
+
+a.day-cell::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
 /*
  * Cell states. Done is a soft tint with a done-colored number; missed is an outline; today is
  * ringed; upcoming is a muted number on a faint fill. Each number keeps 4.5:1 against what is behind it.

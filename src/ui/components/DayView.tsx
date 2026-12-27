@@ -4,16 +4,29 @@ import type { Challenge, ChallengeItem, LocalDate, LogId } from '../../domain/ty
 import { useAppState, useDispatch } from '../../store/react';
 import { useI18n } from '../i18n';
 import { newId } from '../ids';
+import { DayHero, type DayHeroContext } from './DayHero';
 import { Icon } from './Icon';
 import { NumberField } from './NumberField';
 import { PhotoSlot } from './PhotoSlot';
-import { Ring } from './Ring';
 import { Sheet } from './Sheet';
 
 const QUICK_ADDS = [10, 25];
 
-/** One challenge day: overall progress, a card per exercise to log reps, and the day's photo. */
-export function DayView({ challenge, date, day, today }: { challenge: Challenge; date: LocalDate; day: number; today: LocalDate }) {
+/** One challenge day: the hero with overall progress, a card per exercise to log reps, and the day's photo. */
+export function DayView({
+  challenge,
+  date,
+  day,
+  today,
+  context,
+}: {
+  challenge: Challenge;
+  date: LocalDate;
+  day: number;
+  today: LocalDate;
+  /** What the hero adds around the day's own progress. */
+  context: DayHeroContext;
+}) {
   const { logs } = useAppState();
   const dispatch = useDispatch();
   const { t } = useI18n();
@@ -33,17 +46,7 @@ export function DayView({ challenge, date, day, today }: { challenge: Challenge;
 
   return (
     <>
-      <section className="card day-hero">
-        <Ring fraction={counted / goal} label={t.day.progress} />
-        <div className="day-hero-text">
-          <span className="status-pill" data-status={status}>
-            {t.status[status]}
-          </span>
-          <span className="day-hero-reps">{t.day.repsTotal(counted, goal)}</span>
-          {status === 'done' && <span className="day-hero-note">{t.day.complete}</span>}
-          {status === 'upcoming' && <span className="day-hero-note">{t.day.notYet}</span>}
-        </div>
-      </section>
+      <DayHero fraction={counted / goal} counted={counted} goal={goal} status={status} context={context} />
 
       <ul className="card-list item-list">
         {challenge.items.map((item) => {

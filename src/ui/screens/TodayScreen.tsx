@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { challengeSummary, challengeTiming } from '../../domain/challenge';
-import type { Challenge, LocalDate } from '../../domain/types';
+import type { Challenge, LocalDate, LogId, RepLog } from '../../domain/types';
 import { useAppState } from '../../store/react';
 import { ChallengeEditor } from '../components/ChallengeEditor';
+import type { DayHeroContext } from '../components/DayHero';
 import { DayView } from '../components/DayView';
 import { NoChallenge } from '../components/NoChallenge';
 import { useI18n } from '../i18n';
@@ -13,6 +14,7 @@ import { useToday } from '../useToday';
 export function TodayScreen() {
   const challenge = useActiveChallenge();
   const today = useToday();
+  const { logs } = useAppState();
   const { t } = useI18n();
 
   if (!challenge) {
@@ -40,11 +42,19 @@ export function TodayScreen() {
         <p className="eyebrow">{eyebrow}</p>
         <h1>{challenge.name}</h1>
       </header>
-      {timing.kind === 'during' && <DayView challenge={challenge} date={today} day={timing.day} today={today} />}
-      {timing.kind === 'before' && <DayView challenge={challenge} date={challenge.startDate} day={1} today={today} />}
+      {timing.kind === 'during' && (
+        <DayView challenge={challenge} date={today} day={timing.day} today={today} context={todayContext(challenge, logs, today)} />
+      )}
+      {/* Before the start, the hero shows day 1, which is not today, so it leaves out the Today extras. */}
+      {timing.kind === 'before' && <DayView challenge={challenge} date={challenge.startDate} day={1} today={today} context={{ kind: 'past' }} />}
       {timing.kind === 'after' && <Finished challenge={challenge} today={today} />}
     </>
   );
+}
+
+function todayContext(challenge: Challenge, logs: Record<LogId, RepLog>, today: LocalDate): DayHeroContext {
+  const { streak, percent } = challengeSummary(challenge, logs, today);
+  return { kind: 'today', streak, challengePercent: percent };
 }
 
 function Finished({ challenge, today }: { challenge: Challenge; today: LocalDate }) {

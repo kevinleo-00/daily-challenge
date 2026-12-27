@@ -30,7 +30,7 @@ export function DayScreen({ date }: { date: LocalDate }) {
       {!challenge ? (
         <NoChallenge />
       ) : day ? (
-        <DayView challenge={challenge} date={date} day={day} today={today} />
+        <DayView challenge={challenge} date={date} day={day} today={today} context={{ kind: 'past' }} />
       ) : (
         <p className="empty">{t.calendar.notFound}</p>
       )}

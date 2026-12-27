@@ -20,8 +20,25 @@
   --sheet-cell: #ffffff;
   --segment-on: #ffffff;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  /* Resting cards, and raised things like the Today hero. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(17, 17, 20, 0.06);
+  --elev-2: 0 12px 30px rgba(45, 70, 200, 0.28);
+  --accent-2: #5b4ff5;
+  --hero-bg: linear-gradient(135deg, #1d6fd6, #5b4ff5);
+  --on-hero: #ffffff;
+  /* Solid here; the @supports block below swaps in a translucent mix where color-mix works. */
+  --dock-glass: #f9f9fb;
+  --focus-ring: 3px solid var(--accent);
+  --focus-offset: 2px;
+
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --radius: 14px;
+  --radius-s: 12px;
+  --radius-m: 20px;
+  --radius-l: 28px;
   /* Multiplies every corner radius; 0 makes all corners square. */
   --rounding: 1;
   --gutter: 16px;
@@ -55,6 +72,18 @@
     --sheet-cell: #2c2c2e;
     --segment-on: #636366;
     --shadow: none;
+    --elev-1: none;
+    --elev-2: 0 12px 30px rgba(40, 40, 160, 0.4);
+    --accent-2: #7a70ff;
+    --hero-bg: linear-gradient(135deg, #1b4f9c, #3b2fb0);
+    --dock-glass: #161618;
+  }
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root,
+  [data-theme='classic'] {
+    --dock-glass: color-mix(in srgb, var(--surface) 78%, transparent);
   }
 }
 
@@ -143,7 +172,7 @@ a {
 .screen-header h1 {
   font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .dock {
@@ -180,6 +209,25 @@ a {
 
 /* ---------- Controls ---------- */
 
+/* Keyboard focus gets a clear ring on every control; pointer and touch focus do not. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.button,
+.chip,
+.icon-button {
+  transition:
+    opacity var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease);
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -188,7 +236,7 @@ a {
   min-height: 50px;
   padding: 0 20px;
   border: 0;
-  border-radius: calc(12px * var(--rounding));
+  border-radius: calc(var(--radius-s) * var(--rounding));
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -366,9 +414,9 @@ a {
 .card {
   display: block;
   background: var(--surface);
-  border-radius: calc(var(--radius) * var(--rounding));
+  border-radius: calc(var(--radius-m) * var(--rounding));
   padding: 16px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--elev-1);
 }
 
 section.card {
@@ -972,7 +1020,8 @@ a.day-cell:active {
   display: flex;
   flex-direction: column;
   background: var(--sheet-bg);
-  border-radius: calc(16px * var(--rounding)) calc(16px * var(--rounding)) 0 0;
+  border-radius: calc(var(--radius-m) * var(--rounding)) calc(var(--radius-m) * var(--rounding)) 0 0;
+  box-shadow: var(--elev-1);
   padding-bottom: var(--safe-bottom);
   animation: rise 0.2s ease-out;
 }
@@ -1401,4 +1450,24 @@ a.day-cell:active {
 .backup-note {
   font-size: 15px;
   color: var(--text-2);
+}
+
+/* ---------- Motion ---------- */
+
+/* Reduce Motion: every transition and animation becomes an instant change. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

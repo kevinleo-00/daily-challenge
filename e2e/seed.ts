@@ -1,0 +1,16 @@
+import { expect, type Page, type TestInfo } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
+import type { Language, Locale, ThemeId } from '../src/domain/types';
+import { i18n } from '../src/ui/i18n';
+import { fixtureJson, fixturePhotos } from './fixture';
+
+/** Imports the shared fixture (a 75-day challenge on day 21, plus a finished one) through the app's own backup import. */
+export async function seedFixture(page: Page, info: TestInfo, { theme, language, locale = 'en' }: { theme?: ThemeId; language?: Language; locale?: Locale } = {}) {
+  const { t } = i18n(locale);
+  await page.goto('./#/settings');
+  const path = info.outputPath('fixture.json');
+  await writeFile(path, fixtureJson(await fixturePhotos(page), theme, language ?? (locale === 'en' ? undefined : locale), locale));
+  await page.getByLabel(i18n('en').t.backup.file).or(page.getByLabel(t.backup.file)).setInputFiles(path);
+  await page.getByRole('button', { name: t.backup.replaceConfirm }).click();
+  await expect(page.getByRole('status')).toHaveText(t.backup.imported);
+}

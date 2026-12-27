@@ -64,6 +64,17 @@
     inset 0 0 0 2px rgba(0, 0, 0, 0.3);
   --frame-thin: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
   --rounding: 0;
+  /* Pixel windows are framed, not lifted, and nothing glows or glides. */
+  --elev-1: var(--shadow);
+  --elev-2: var(--shadow);
+  --accent-2: var(--accent);
+  --hero-bg: var(--surface);
+  --on-hero: #ffffff;
+  --dock-glass: var(--dock-bg);
+  --focus-offset: 4px;
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --ease: steps(1, end);
   --text-size: 16px;
   --font-pixel: 'DotGothic16', ui-monospace, Menlo, monospace;
   --font: var(--font-pixel);

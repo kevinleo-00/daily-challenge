@@ -19,17 +19,17 @@ Request: Modernize the UI of the 100 days challenge app (Daily Challenge PWA) so
 
 | id | title | status | worker branch | merge commit |
 | --- | --- | --- | --- | --- |
-| 01 | Design tokens v2 and accessibility baseline | ready | | |
-| 02 | Strings and derived stats contract | ready | | |
+| 01 | Design tokens v2 and accessibility baseline | merged | engineer/ui-modernize | committed directly on the integration branch |
+| 02 | Strings and derived stats contract | merged | engineer/ui-modernize | e7923e7 |
 | 03 | Fix the desktop photo viewer and compare view | ready | | |
-| 04 | Today hero | blocked | | |
+| 04 | Today hero | ready | | |
 | 05 | Week strip on Today | blocked | | |
 | 06 | Refreshed exercise cards | blocked | | |
 | 07 | Logging feedback - toast, vibration, day-complete celebration | blocked | | |
-| 08 | Floating tab bar | blocked | | |
-| 09 | Calendar refresh | blocked | | |
+| 08 | Floating tab bar | ready | | |
+| 09 | Calendar refresh | ready | | |
 | 10 | Empty and finished states | blocked | | |
-| 11 | Sheets and inputs | blocked | | |
+| 11 | Sheets and inputs | ready | | |
 | 12 | Pixel pass and final accessibility audit | blocked | | |
 
 status: blocked | ready | in-progress | merged | failed
@@ -43,3 +43,6 @@ status: blocked | ready | in-progress | merged | failed
 - 2026-12-26: plannotator design gate opened and was stopped at the 2-hour background limit with no decision. Fallback: DESIGN.md path and summary sent to the coordinator; waiting for an explicit "approved". Tickets (Phase 4) not written yet.
 - 2026-12-26: Design gate reopened in Plannotator and approved by the owner (hash above). The engineer defaults in SPEC.md and DESIGN.md stand.
 - 2026-12-26: 12 tickets written in tickets/. Numbering differs from the draft Ticket column in DESIGN.md's findings table: strings and derived stats became their own contract ticket (02), so finding 1 is ticket 03, finding 2 is 04, 4 is 05, 5 is 06, 3 is 07, 6 is 08, 7 is 09, 8 is 10, 9 is 11, the Pixel pass is 12; findings 10 and 11 stay in 01. Write scopes in styles.css are by section so parallel tickets do not overlap. Graph validated: no cycles, all blockers exist, no write-scope overlap between tickets that can run together. Breakdown waits for the owner's OK before implementation.
+- 2026-12-26: Owner changed the plan: one Developer chat per ticket. Tickets 01 and 02 landed on the integration branch; 03 to 12 go to separate chats.
+- 2026-12-26: Ticket 02 adds `day.repsOf`, `today.weekLabel`, and `today.statDays`/`statLongest`/`statPercent` beyond the design's key list, for the hero numerals, the week strip's list name, and the finished card's stat labels. `src/ui/i18n/catalogs.test.ts` checks every catalog has exactly the English keys.
+- 2026-12-26: Ticket 01 notes for later tickets. The focus ring is an outline (`--focus-ring: 3px solid var(--accent)`, `--focus-offset`), not the box-shadow sketched in the design, so it never fights the card shadows or Pixel frames that already use `box-shadow`. Custom properties cannot fall back by declaring twice (any value is valid at parse time), so color-mix tokens get their solid value in the token block and the color-mix value inside `@supports (color: color-mix(...))`. Reduced motion zeroes `--dur-1`/`--dur-2` and forces every transition and animation off. Pixel sets `--elev-1`/`--elev-2` to its window frame and `--hero-bg` to its flat window color. WebKit's Tab key reaches only text fields, so `e2e/a11y.spec.ts` focuses controls directly after a reload (keyboard modality); `e2e/seed.ts` is a shared helper that imports the fixture.

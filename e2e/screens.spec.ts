@@ -1,6 +1,6 @@
-// Captures every screen at iPhone size for visual review: English in light, dark, and pixel, and every
-// other language in light and pixel. English goes to test-results/screens, other languages to a
-// subfolder named by locale.
+// Captures every screen for visual review, at iPhone size and at desktop width (files prefixed with
+// "desktop-"): English in light, dark, and pixel, and every other language in light and pixel. English
+// goes to test-results/screens, other languages to a subfolder named by locale.
 import { expect, type Page, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { addDays, toLocalDate } from '../src/domain/dates';
@@ -33,11 +33,14 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
       test(`screens (${variant}, ${locale})`, async ({ page }, info) => {
         const { t } = i18n(locale);
         const folder = locale === 'en' ? DIR : `${DIR}/${locale}`;
+        const prefix = info.project.name.startsWith('desktop') ? 'desktop-' : '';
         const shot = async (name: string) => {
           // Fonts load when text first needs them, and photos decode after they mount; wait for both.
           await page.evaluate(() => document.fonts.ready);
           await page.waitForFunction(() => [...document.images].every((img) => img.complete));
-          await page.screenshot({ path: `${folder}/${name}-${variant}.png`, animations: 'disabled' });
+          // A loaded image can still be waiting to decode (decoding="async"), which paints an empty frame.
+          await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => undefined))));
+          await page.screenshot({ path: `${folder}/${prefix}${name}-${variant}.png`, animations: 'disabled' });
         };
         const tab = (label: string) => page.getByRole('navigation').getByRole('link', { name: label, exact: true });
         const bottom = () => page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -84,14 +87,15 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
         await tab(t.tabs.photos).click();
         await shot('09-photos');
         await page.locator('.photo-thumb').nth(1).click();
-        await expect(page.getByRole('dialog')).toBeVisible();
+        // Photos load from storage after the dialog opens; wait for them so the shot is not an empty stage.
+        await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
         await shot('10-photo-viewer');
         await page.getByRole('button', { name: t.common.close }).click();
         await page.getByRole('button', { name: t.photos.compare }).click();
         await page.locator('.photo-thumb').first().click();
         await shot('11-photos-compare-pick');
         await page.locator('.photo-thumb').last().click();
-        await expect(page.getByRole('dialog')).toBeVisible();
+        await expect(page.getByRole('dialog').getByRole('img')).toHaveCount(2);
         await shot('12-photos-compare');
         await page.getByRole('button', { name: t.common.close }).click();
 

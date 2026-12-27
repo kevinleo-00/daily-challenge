@@ -11,7 +11,15 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}/`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'iphone-webkit', use: { ...devices['iPhone 15'] } }],
+  projects: [
+    { name: 'iphone-webkit', use: { ...devices['iPhone 15'] }, testIgnore: 'desktop.spec.ts' },
+    // The app is a phone column on desktop too; this project checks the layouts that must also fit a desktop window.
+    {
+      name: 'desktop-webkit',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 860 } },
+      testMatch: ['desktop.spec.ts', 'screens.spec.ts'],
+    },
+  ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,

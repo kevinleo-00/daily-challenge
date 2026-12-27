@@ -957,6 +957,8 @@ a.day-cell:active {
 }
 
 .viewer-bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -990,6 +992,7 @@ a.day-cell:active {
 .viewer-stage {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   touch-action: pan-y;
@@ -1001,30 +1004,53 @@ a.day-cell:active {
   object-fit: contain;
 }
 
+/*
+ * Each photo is half the width at 3:4. When that is taller than the stage (a wide desktop window), the
+ * figures narrow to the stage height and meet in the middle; the photo also shrinks inside its figure
+ * (object-fit: contain), so it always fits even if the caption estimate is off.
+ */
 .compare {
+  --compare-caption: 27px; /* caption line plus the gap above it */
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+  container-type: size;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
   gap: 4px;
-  padding: 0 4px;
+  padding: 12px 4px;
 }
 
 .compare figure {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  width: min(100%, (100cqh - var(--compare-caption)) * 3 / 4);
+  max-height: 100%;
   margin: 0;
+}
+
+.compare figure:first-child {
+  justify-self: end;
+}
+
+.compare figure:last-child {
+  justify-self: start;
 }
 
 .compare img,
 .compare .photo-loading {
+  flex: 0 1 auto;
+  min-height: 0;
   width: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .compare figcaption {
+  flex: none;
   font-size: 14px;
   text-align: center;
 }

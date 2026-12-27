@@ -1,10 +1,12 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { challengeDates } from '../../domain/challenge';
 import { photoKey, type PhotoKey } from '../../domain/photo';
 import type { LocalDate } from '../../domain/types';
 import { usePhotoIndex, usePhotoUrl } from '../../store/photos';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
+import { useModal } from '../components/modal';
 import { shortDate } from '../format';
 import { useI18n } from '../i18n';
 import { href } from '../route';
@@ -177,15 +179,13 @@ function PhotoViewer({ photos, index, onIndex, onClose }: { photos: Photo[]; ind
   );
 }
 
+/** A full-screen modal dialog: the rest of the page is inert while it is open, like a sheet. */
 function Overlay({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const { t } = useI18n();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="viewer" role="dialog" aria-modal="true" aria-label={title}>
+  const layer = useRef<HTMLDivElement>(null);
+  useModal({ layer, onClose });
+  return createPortal(
+    <div ref={layer} className="viewer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
       <div className="viewer-bar">
         <h2>{title}</h2>
         <button type="button" className="icon-button" aria-label={t.common.close} onClick={onClose}>
@@ -194,6 +194,7 @@ function Overlay({ title, onClose, footer, children }: { title: string; onClose:
       </div>
       {children}
       {footer && <div className="viewer-bar viewer-footer">{footer}</div>}
-    </div>
+    </div>,
+    document.body,
   );
 }

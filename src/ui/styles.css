@@ -1376,6 +1376,11 @@ a.day-cell::after {
   animation: fade 0.15s ease-out;
 }
 
+/* The viewer takes focus when it opens so keyboard and screen reader users land in it; it is not a control. */
+.viewer:focus-visible {
+  outline: none;
+}
+
 .viewer-bar {
   position: relative;
   z-index: 1;

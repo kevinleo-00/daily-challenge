@@ -3,9 +3,11 @@ import { challengeDates } from '../../domain/challenge';
 import { photoKey, type PhotoKey } from '../../domain/photo';
 import type { LocalDate } from '../../domain/types';
 import { usePhotoIndex, usePhotoUrl } from '../../store/photos';
+import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { shortDate } from '../format';
 import { useI18n } from '../i18n';
+import { href } from '../route';
 import { useActiveChallenge } from '../useActiveChallenge';
 
 interface Photo {
@@ -56,10 +58,16 @@ export function PhotosScreen() {
       </header>
 
       {photos.length === 0 ? (
-        <div className="empty">
-          <p className="empty-title">{t.photos.emptyTitle}</p>
-          <p>{t.photos.emptyBody}</p>
-        </div>
+        <EmptyState
+          icon="camera"
+          title={t.photos.emptyTitle}
+          body={t.photos.emptyBody}
+          action={
+            <a className="button" href={href({ name: 'today' })}>
+              {t.photos.emptyAction}
+            </a>
+          }
+        />
       ) : (
         <>
           {comparing && <p className="group-note compare-hint">{t.photos.pickTwo}</p>}

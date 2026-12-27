@@ -471,28 +471,45 @@ section.card {
 }
 
 
+/* ---------- Empty state ---------- */
+
+/* Nothing to show yet: an icon in a tinted disc, a title, what to do about it, and one action. */
 .empty {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   justify-items: center;
   text-align: center;
-  padding: 48px 24px;
+  padding: 56px 24px 32px;
   color: var(--text-2);
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 12px;
+  border-radius: calc(44px * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.empty-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.empty-body {
+  max-width: 34ch;
 }
 
 .empty .button {
   width: auto;
-  margin-top: 8px;
-}
-
-.empty.compact {
-  padding: 28px 24px 8px;
-}
-
-.empty-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text);
+  min-width: 220px;
+  max-width: 100%;
+  margin-top: 16px;
 }
 
 /* ---------- Screen titles ---------- */
@@ -891,13 +908,78 @@ section.card {
   color: var(--text-2);
 }
 
+/* The finished challenge: a celebration card with what was achieved, then where to go next. */
 .finished {
   margin-top: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 28px 20px 20px;
+}
+
+.finished > .button {
+  justify-self: stretch;
+}
+
+.finished-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+  border-radius: calc(36px * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.finished-icon[data-complete='true'] {
+  background: var(--done-soft);
+  color: var(--done);
 }
 
 .finished-title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Three big numbers over small labels, split by hairlines like the calendar's stat row. */
+.finished-stats {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 8px;
+  padding: 14px 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: var(--surface-2);
+}
+
+.finished-stat {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.finished-stat + .finished-stat {
+  border-left: 1px solid var(--border);
+}
+
+.finished-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.finished-stat-value {
+  order: -1;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Week strip ---------- */

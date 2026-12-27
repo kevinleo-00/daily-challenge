@@ -1,14 +1,16 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { dayReps, dayStatus } from '../../domain/challenge';
-import type { Challenge, ChallengeItem, LocalDate, LogId } from '../../domain/types';
+import type { Challenge, ChallengeItem, LocalDate, LogId, RepLog } from '../../domain/types';
 import { useAppState, useDispatch } from '../../store/react';
 import { useI18n } from '../i18n';
 import { newId } from '../ids';
 import { DayHero, type DayHeroContext } from './DayHero';
+import { tap } from './feedback';
 import { Icon } from './Icon';
 import { NumberField } from './NumberField';
 import { PhotoSlot } from './PhotoSlot';
 import { Sheet } from './Sheet';
+import { useToast } from './Toast';
 
 const QUICK_ADDS = [10, 25];
 
@@ -42,14 +44,47 @@ export function DayView({
   const goal = challenge.items.reduce((sum, item) => sum + item.target, 0);
   const counted = challenge.items.reduce((sum, item) => sum + Math.min(reps.get(item.id) ?? 0, item.target), 0);
 
-  const log = (item: ChallengeItem, n: number) =>
-    dispatch({ type: 'log/add', id: newId<LogId>(), challengeId: challenge.id, itemId: item.id, date, reps: n, today });
-  const lastChunk = (item: ChallengeItem) =>
-    Object.values(logs).findLast((l) => l.challengeId === challenge.id && l.itemId === item.id && l.date === date)?.reps;
+  const toast = useToast();
+  // Set when a log of ours finishes the day. Never stored, so a reload never replays the celebration.
+  const [celebrating, setCelebrating] = useState(false);
+  // The toast's Undo runs later; it reads the logs as they are then, not as they were when it was shown.
+  const latestLogs = useRef(logs);
+  useEffect(() => {
+    latestLogs.current = logs;
+  }, [logs]);
+
+  const log = (item: ChallengeItem, n: number) => {
+    const id = newId<LogId>();
+    const finishes =
+      status !== 'done' && challenge.items.every((i) => (reps.get(i.id) ?? 0) + (i.id === item.id ? n : 0) >= i.target);
+    dispatch({ type: 'log/add', id, challengeId: challenge.id, itemId: item.id, date, reps: n, today });
+    tap();
+    if (finishes) setCelebrating(true);
+    toast.show({
+      text: finishes ? t.toast.dayComplete : t.toast.logged(n, item.name),
+      action: {
+        label: t.common.undo,
+        // The same undo as the card's chip, but only while this chunk is still the item's latest.
+        run: () => {
+          if (lastLog(latestLogs.current, item)?.id === id) dispatch({ type: 'log/undo', challengeId: challenge.id, itemId: item.id, date });
+        },
+      },
+    });
+  };
+  const lastLog = (all: Record<LogId, RepLog>, item: ChallengeItem) =>
+    Object.values(all).findLast((l) => l.challengeId === challenge.id && l.itemId === item.id && l.date === date);
+  const lastChunk = (item: ChallengeItem) => lastLog(logs, item)?.reps;
 
   return (
     <>
-      <DayHero fraction={counted / goal} counted={counted} goal={goal} status={status} context={context} />
+      <DayHero
+        fraction={counted / goal}
+        counted={counted}
+        goal={goal}
+        status={status}
+        context={context}
+        celebrate={celebrating && status === 'done'}
+      />
       {belowHero}
 
       <ul className="card-list item-list">

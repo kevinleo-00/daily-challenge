@@ -982,6 +982,70 @@ section.card {
   font-variant-numeric: tabular-nums;
 }
 
+/* Day complete: the ring pulses and a check bursts over it, then fades to show the ring again. */
+.day-hero .ring,
+.hero-burst {
+  grid-area: 1 / 1;
+}
+
+.day-hero-text {
+  grid-area: 1 / 2;
+}
+
+.day-hero[data-celebrate] .ring {
+  animation: hero-pulse 700ms var(--ease);
+}
+
+/* Its resting state is gone, so with animations off (Reduce Motion) nothing covers the ring.
+   At its largest it covers the ring's percent and stays inside the ring's 97 px hole; a square
+   (no rounding) shrinks so its corners stay inside too. */
+.hero-burst {
+  place-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(64px + 26px * var(--rounding));
+  height: calc(64px + 26px * var(--rounding));
+  border-radius: calc(999px * var(--rounding));
+  background: var(--on-hero);
+  color: var(--accent-2);
+  opacity: 0;
+  pointer-events: none;
+  animation: hero-burst 1100ms var(--ease);
+}
+
+.hero-burst svg {
+  stroke-width: 3;
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes hero-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
 /* ---------- Week strip ---------- */
 
 /* The last seven days under the Today hero: a weekday letter over a dot per day, in the calendar's states. */
@@ -1894,6 +1958,63 @@ a.day-cell:active {
 .backup-note {
   font-size: 15px;
   color: var(--text-2);
+}
+
+/* ---------- Toast ---------- */
+
+/* One toast at a time, in the tab bar's column just above it, in the inverse of the page colors. */
+.toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(max(12px, calc(var(--safe-bottom) - 12px)) + var(--tab-h) + 10px);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(640px - 2 * var(--gutter));
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 18px;
+  background: var(--text);
+  color: var(--surface);
+  border-radius: calc(var(--radius-m) * var(--rounding));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  animation: toast-in var(--dur-2) var(--ease);
+}
+
+.toast p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.toast-action {
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: rgba(127, 127, 127, 0.28);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.toast-action:active {
+  opacity: 0.7;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 /* ---------- Motion ---------- */

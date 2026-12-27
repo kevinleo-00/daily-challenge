@@ -1,5 +1,6 @@
 import type { DayStatus } from '../../domain/challenge';
 import { useI18n } from '../i18n';
+import { Icon } from './Icon';
 import { Ring } from './Ring';
 
 /** Today adds the streak and the challenge percent; a past day shows only its own progress. */
@@ -12,6 +13,7 @@ export function DayHero({
   goal,
   status,
   context,
+  celebrate = false,
 }: {
   /** 0 to 1, each item counted up to its target. */
   fraction: number;
@@ -19,13 +21,20 @@ export function DayHero({
   goal: number;
   status: DayStatus;
   context: DayHeroContext;
+  /** The day was just completed here: pulse the ring and burst a check over it, once. */
+  celebrate?: boolean;
 }) {
   const { t } = useI18n();
   const today = context.kind === 'today';
   const note = status === 'upcoming' ? t.day.notYet : status === 'done' ? t.day.complete : t.day.toGo(goal - counted);
   return (
-    <section className="card day-hero" aria-label={t.day.progress}>
+    <section className="card day-hero" aria-label={t.day.progress} data-celebrate={celebrate || undefined}>
       <Ring fraction={fraction} label={t.day.progress} caption={today ? t.today.heroLabel : undefined} />
+      {celebrate && (
+        <span className="hero-burst" aria-hidden="true">
+          <Icon name="check" size={40} />
+        </span>
+      )}
       <div className="day-hero-text">
         <span className="status-pill" data-status={status}>
           {t.status[status]}

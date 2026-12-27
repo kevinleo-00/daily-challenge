@@ -1137,11 +1137,27 @@ a.day-cell:active {
   height: calc(100dvh - var(--safe-top) - 24px);
 }
 
+/* The sheet takes focus when it opens so keyboard and screen reader users land in it; it is not a control. */
+.sheet:focus-visible {
+  outline: none;
+}
+
+/* The handle at the top that says "this slides up from the bottom". */
+.sheet-grabber {
+  flex: none;
+  width: 36px;
+  height: 5px;
+  margin: 6px auto 0;
+  border-radius: calc(2.5px * var(--rounding));
+  background: var(--text-2);
+  opacity: 0.4;
+}
+
 .sheet-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 8px 4px var(--gutter);
+  padding: 2px 8px 4px var(--gutter);
 }
 
 .sheet-header h2 {
@@ -1188,6 +1204,39 @@ a.day-cell:active {
 
 .sheet .text-field {
   background: var(--sheet-cell);
+}
+
+/* Typed digits are full-strength text, even inside a field label (which is muted). */
+.sheet .field .number-field {
+  color: var(--text);
+}
+
+/* A placeholder is an example, not a value: lighter and thinner than anything typed. */
+.sheet .number-field::placeholder {
+  color: var(--text-2);
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+/* A short sheet with a number field asks for one amount (custom reps): show it big and centered. */
+.sheet:not(.tall) .field:has(> .number-field) {
+  text-align: center;
+}
+
+.sheet:not(.tall) .field > .number-field {
+  height: 76px;
+  font-size: 40px;
+  letter-spacing: -0.01em;
+  border-radius: calc(var(--radius) * var(--rounding));
+}
+
+/* Disabled reads as unavailable: a neutral fill with muted text, not a faded accent that still looks tappable. */
+.sheet .button:disabled {
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text-2);
+  opacity: 1;
+  cursor: default;
 }
 
 .pick-list {

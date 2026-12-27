@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { dayReps, dayStatus } from '../../domain/challenge';
 import type { Challenge, ChallengeItem, LocalDate, LogId } from '../../domain/types';
 import { useAppState, useDispatch } from '../../store/react';
@@ -19,6 +19,7 @@ export function DayView({
   day,
   today,
   context,
+  belowHero,
 }: {
   challenge: Challenge;
   date: LocalDate;
@@ -26,6 +27,8 @@ export function DayView({
   today: LocalDate;
   /** What the hero adds around the day's own progress. */
   context: DayHeroContext;
+  /** Shown between the hero and the exercise cards. */
+  belowHero?: ReactNode;
 }) {
   const { logs } = useAppState();
   const dispatch = useDispatch();
@@ -47,6 +50,7 @@ export function DayView({
   return (
     <>
       <DayHero fraction={counted / goal} counted={counted} goal={goal} status={status} context={context} />
+      {belowHero}
 
       <ul className="card-list item-list">
         {challenge.items.map((item) => {

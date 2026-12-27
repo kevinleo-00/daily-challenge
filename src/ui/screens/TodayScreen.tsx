@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { challengeSummary, challengeTiming } from '../../domain/challenge';
+import { challengeSummary, challengeTiming, recentDays } from '../../domain/challenge';
 import type { Challenge, LocalDate, LogId, RepLog } from '../../domain/types';
 import { useAppState } from '../../store/react';
 import { ChallengeEditor } from '../components/ChallengeEditor';
 import type { DayHeroContext } from '../components/DayHero';
 import { DayView } from '../components/DayView';
 import { NoChallenge } from '../components/NoChallenge';
+import { WeekStrip } from '../components/WeekStrip';
 import { useI18n } from '../i18n';
 import { href } from '../route';
 import { useActiveChallenge } from '../useActiveChallenge';
@@ -43,7 +44,14 @@ export function TodayScreen() {
         <h1>{challenge.name}</h1>
       </header>
       {timing.kind === 'during' && (
-        <DayView challenge={challenge} date={today} day={timing.day} today={today} context={todayContext(challenge, logs, today)} />
+        <DayView
+          challenge={challenge}
+          date={today}
+          day={timing.day}
+          today={today}
+          context={todayContext(challenge, logs, today)}
+          belowHero={<WeekStrip days={recentDays(challenge, logs, today)} today={today} />}
+        />
       )}
       {/* Before the start, the hero shows day 1, which is not today, so it leaves out the Today extras. */}
       {timing.kind === 'before' && <DayView challenge={challenge} date={challenge.startDate} day={1} today={today} context={{ kind: 'past' }} />}

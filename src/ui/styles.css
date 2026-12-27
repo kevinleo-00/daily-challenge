@@ -900,6 +900,84 @@ section.card {
   font-weight: 700;
 }
 
+/* ---------- Week strip ---------- */
+
+/* The last seven days under the Today hero: a weekday letter over a dot per day, in the calendar's states. */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 8px;
+}
+
+/* The whole column is the hit area: at least 44 px wide and tall. */
+.week-day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+}
+
+a.week-day:active {
+  opacity: 0.7;
+}
+
+.week-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.week-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(50% * var(--rounding));
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-dot[data-status='done'] {
+  --status-bg: var(--done-soft);
+  --status-fg: var(--text);
+}
+
+.week-dot[data-status='missed'] {
+  --status-bg: transparent;
+  --status-fg: var(--danger);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.week-dot[data-status='in-progress'] {
+  --status-bg: transparent;
+  --status-fg: var(--accent);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .week-dot[data-status='done'] {
+    --status-bg: color-mix(in srgb, var(--done) 14%, var(--surface));
+    --status-fg: color-mix(in srgb, var(--done) 72%, var(--text));
+  }
+}
+
+.week-day.today .week-weekday {
+  color: var(--accent);
+}
+
+.week-day.today .week-dot {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
 /* ---------- Calendar ---------- */
 
 /* The stat row sits on the page, not in four cards: big number over a small label, split by hairlines. */

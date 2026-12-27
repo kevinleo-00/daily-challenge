@@ -730,32 +730,60 @@ section.card {
 
 .item-card {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .item-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
 }
 
-.item-head h2 {
+/* The tile turns green with a check once the target is hit, so done cards read at a glance. */
+.item-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.item-card[data-done='true'] .item-tile {
+  background: var(--done-soft);
+  color: var(--done);
+}
+
+.item-title {
+  flex: 1;
   min-width: 0;
-  font-size: 18px;
-  font-weight: 600;
+}
+
+.item-head h2 {
+  font-size: 17px;
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.item-sub {
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 .item-count {
   flex: none;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
 
 .item-count strong {
-  font-size: 20px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
@@ -764,8 +792,8 @@ section.card {
 }
 
 .bar {
-  height: 8px;
-  border-radius: calc(4px * var(--rounding));
+  height: 10px;
+  border-radius: calc(999px * var(--rounding));
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -774,24 +802,33 @@ section.card {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.3s ease-out;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width var(--dur-2) var(--ease);
 }
 
 .item-card[data-done='true'] .bar > span {
   background: var(--done);
 }
 
+/* Three equal amount chips, then a narrower undo that still fits its icon and the last amount. */
 .item-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 72px;
   gap: 8px;
 }
 
 .item-actions .chip {
   min-width: 0;
   padding: 0 6px;
+  border-radius: calc(var(--radius) * var(--rounding));
+  font-size: 16px;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+.item-actions .chip:active:not(:disabled) {
+  opacity: 1;
+  transform: scale(0.94);
 }
 
 .chip.undo {

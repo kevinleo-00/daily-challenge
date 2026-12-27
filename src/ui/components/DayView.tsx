@@ -51,11 +51,18 @@ export function DayView({
       <ul className="card-list item-list">
         {challenge.items.map((item) => {
           const n = reps.get(item.id) ?? 0;
+          const done = n >= item.target;
           const last = lastChunk(item);
           return (
-            <li key={item.id} className="card item-card" data-done={n >= item.target}>
+            <li key={item.id} className="card item-card" data-done={done}>
               <div className="item-head">
-                <h2>{item.name}</h2>
+                <span className="item-tile">
+                  <Icon name={done ? 'check' : 'dumbbell'} size={22} />
+                </span>
+                <div className="item-title">
+                  <h2>{item.name}</h2>
+                  <p className="item-sub">{done ? t.day.targetHit : t.day.toGo(item.target - n)}</p>
+                </div>
                 <span className="item-count">
                   <strong>{n}</strong> / {item.target}
                 </span>

@@ -169,3 +169,47 @@ test.describe('closing', () => {
     await expect(row).toBeFocused();
   });
 });
+
+test.describe('modal', () => {
+  /** Whether the page behind the sheets (the screen, the tab bar, and the toast) is inert. */
+  const behindInert = (page: Page) =>
+    page.evaluate(() => ['main', '.dock'].map((s) => document.querySelector(s)!.closest('[inert]') !== null));
+
+  test('the page behind an open sheet is inert, and stops being inert when it closes', async ({ page }, info) => {
+    await seedFixture(page, info);
+    await page.goto('./#/');
+    await page.getByRole('button', { name: 'Add 10 Squats' }).click();
+    await expect(page.locator('.toast')).toBeVisible();
+    expect(await behindInert(page)).toEqual([false, false]);
+
+    const sheet = await openCustomReps(page);
+    await expect(sheet.getByLabel('Reps')).toBeFocused();
+    expect(await behindInert(page)).toEqual([true, true]);
+    expect(await page.locator('.toast').evaluate((n) => n.closest('[inert]') !== null)).toBe(true);
+    // Nothing behind can take focus: a card's button and a tab refuse it.
+    for (const behind of [page.getByRole('button', { name: 'Add 10 Push-ups' }), page.getByRole('link', { name: 'Calendar' })]) {
+      await behind.evaluate((n: HTMLElement) => n.focus());
+      await expect(behind).not.toBeFocused();
+    }
+    // The sheet itself is still usable.
+    await sheet.getByLabel('Reps').fill('5');
+    await sheet.getByRole('button', { name: 'Add' }).click();
+    await expect(sheet).toBeHidden();
+    expect(await behindInert(page)).toEqual([false, false]);
+    await expect(page.getByRole('progressbar', { name: 'Sit-ups', exact: true })).toHaveAttribute('aria-valuenow', '105');
+  });
+
+  test('a confirm sheet opened from an action sheet keeps the page inert, and closing it frees the page', async ({ page }, info) => {
+    await seedFixture(page, info);
+    await page.goto('./#/settings');
+    await page.getByRole('radiogroup', { name: 'Challenges' }).getByRole('radio').first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete challenge?' });
+    await expect(confirm).toBeVisible();
+    expect(await behindInert(page)).toEqual([true, true]);
+    expect(await confirm.evaluate((n) => n.closest('[inert]') === null)).toBe(true);
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await behindInert(page)).toEqual([false, false]);
+  });
+});

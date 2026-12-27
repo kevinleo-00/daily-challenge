@@ -11,6 +11,8 @@ export async function seedFixture(page: Page, info: TestInfo, { theme, language,
   const path = info.outputPath('fixture.json');
   await writeFile(path, fixtureJson(await fixturePhotos(page), theme, language ?? (locale === 'en' ? undefined : locale), locale));
   await page.getByLabel(i18n('en').t.backup.file).or(page.getByLabel(t.backup.file)).setInputFiles(path);
-  await page.getByRole('button', { name: t.backup.replaceConfirm }).click();
+  // A fresh page is still in English until the import switches the language.
+  const en = i18n('en').t.backup;
+  await page.getByRole('button', { name: en.replaceConfirm }).or(page.getByRole('button', { name: t.backup.replaceConfirm })).click();
   await expect(page.getByRole('status')).toHaveText(t.backup.imported);
 }

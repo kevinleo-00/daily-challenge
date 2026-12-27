@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { dayReps, dayStatus } from '../../domain/challenge';
-import type { Challenge, ChallengeItem, LocalDate, LogId, RepLog } from '../../domain/types';
+import type { Challenge, ChallengeItem, ItemId, LocalDate, LogId, RepLog } from '../../domain/types';
 import { useAppState, useDispatch } from '../../store/react';
 import { useI18n } from '../i18n';
 import { newId } from '../ids';
@@ -13,6 +13,8 @@ import { Sheet } from './Sheet';
 import { useToast } from './Toast';
 
 const QUICK_ADDS = [10, 25];
+/** How long the day-complete celebration plays: the `hero-burst` animation in styles.css and theme-pixel.css. */
+const CELEBRATION_MS = 1100;
 
 /** One challenge day: the hero with overall progress, a card per exercise to log reps, and the day's photo. */
 export function DayView({
@@ -45,8 +47,17 @@ export function DayView({
   const counted = challenge.items.reduce((sum, item) => sum + Math.min(reps.get(item.id) ?? 0, item.target), 0);
 
   const toast = useToast();
-  // Set when a log of ours finishes the day. Never stored, so a reload never replays the celebration.
-  const [celebrating, setCelebrating] = useState(false);
+  // Set when a log of ours finishes the day, and cleared when the celebration has played, so it covers
+  // only that change. A new object each time, so finishing the day again restarts the timer. Never
+  // stored, so a reload never replays the celebration.
+  const [celebration, setCelebration] = useState<object | null>(null);
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => setCelebration(null), CELEBRATION_MS);
+    return () => clearTimeout(timer);
+  }, [celebration]);
+  // Each item's card, where focus goes after the toast's Undo removes its button.
+  const cards = useRef(new Map<ItemId, HTMLLIElement>());
   // The toast's Undo runs later; it reads the logs as they are then, not as they were when it was shown.
   const latestLogs = useRef(logs);
   useEffect(() => {
@@ -59,7 +70,7 @@ export function DayView({
       status !== 'done' && challenge.items.every((i) => (reps.get(i.id) ?? 0) + (i.id === item.id ? n : 0) >= i.target);
     dispatch({ type: 'log/add', id, challengeId: challenge.id, itemId: item.id, date, reps: n, today });
     tap();
-    if (finishes) setCelebrating(true);
+    if (finishes) setCelebration({});
     toast.show({
       text: finishes ? t.toast.dayComplete : t.toast.logged(n, item.name),
       action: {
@@ -68,6 +79,7 @@ export function DayView({
         run: () => {
           if (lastLog(latestLogs.current, item)?.id === id) dispatch({ type: 'log/undo', challengeId: challenge.id, itemId: item.id, date });
         },
+        focusAfter: () => cards.current.get(item.id) ?? null,
       },
     });
   };
@@ -83,7 +95,7 @@ export function DayView({
         goal={goal}
         status={status}
         context={context}
-        celebrate={celebrating && status === 'done'}
+        celebrate={celebration !== null && status === 'done'}
       />
       {belowHero}
 
@@ -93,7 +105,16 @@ export function DayView({
           const done = n >= item.target;
           const last = lastChunk(item);
           return (
-            <li key={item.id} className="card item-card" data-done={done}>
+            <li
+              key={item.id}
+              ref={(node) => {
+                cards.current.set(item.id, node!);
+                return () => void cards.current.delete(item.id);
+              }}
+              className="card item-card"
+              data-done={done}
+              tabIndex={-1}
+            >
               <div className="item-head">
                 <span className="item-tile">
                   <Icon name={done ? 'check' : 'dumbbell'} size={22} />

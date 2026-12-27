@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
 import { Icon } from './Icon';
 
@@ -20,7 +21,20 @@ function focusTarget(opener: Element | null) {
 }
 
 /**
- * A bottom sheet that sits above everything, including the tab bar. Opening it moves focus into it;
+ * Makes everything on the page but `layer` inert (the app, and any sheet below this one), so neither
+ * Tab nor a screen reader can reach what the backdrop covers. Returns a function that undoes it.
+ */
+function inertAllBut(layer: Element) {
+  const others = [...document.body.children].filter((el): el is HTMLElement => el !== layer && el instanceof HTMLElement && !el.inert);
+  for (const el of others) el.inert = true;
+  return () => {
+    for (const el of others) el.inert = false;
+  };
+}
+
+/**
+ * A bottom sheet that sits above everything, including the tab bar. It is modal: it renders at the end
+ * of the body and the rest of the page is inert while it is open. Opening it moves focus into it;
  * closing it returns focus to whatever opened it.
  */
 export function Sheet({
@@ -37,14 +51,20 @@ export function Sheet({
 }) {
   const titleId = useId();
   const { t } = useI18n();
+  const backdrop = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   // Read while rendering, before a field inside the sheet can take focus with autoFocus.
   const [opener] = useState(() => document.activeElement);
   useLayoutEffect(() => {
     const node = dialog.current!;
     openers.set(node, opener);
+    const restore = inertAllBut(backdrop.current!);
     if (!node.contains(document.activeElement)) node.focus({ preventScroll: true });
-    return () => focusTarget(opener)?.focus({ preventScroll: true });
+    return () => {
+      // The opener is behind the backdrop, so the page has to be live again before it can take focus.
+      restore();
+      focusTarget(opener)?.focus({ preventScroll: true });
+    };
   }, [opener]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -52,8 +72,8 @@ export function Sheet({
     return () => removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
+  return createPortal(
+    <div ref={backdrop} className="sheet-backdrop" onClick={onClose}>
       <div
         ref={dialog}
         className={tall ? 'sheet tall' : 'sheet'}
@@ -72,7 +92,8 @@ export function Sheet({
         </div>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

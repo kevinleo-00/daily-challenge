@@ -186,3 +186,59 @@ test('the toast and the celebration animate, and stay still with reduced motion'
   expect(await animations('no-preference')).not.toContain('none');
   expect(await animations('reduce')).toEqual(['none', 'none', 'none']);
 });
+
+for (const how of ['pointer', 'focus'] as const) {
+  test(`a toast left by Back while held by the ${how} does not stop later toasts closing`, async ({ page }, info) => {
+    await seedFixture(page, info);
+    await page.goto('./#/calendar');
+    await page.getByRole('link', { name: 'Today' }).click();
+    await page.getByRole('button', { name: 'Add 10 Push-ups' }).click();
+    await expect(status(page)).toBeVisible();
+    if (how === 'pointer') await toast(page).hover();
+    else await undo(page).focus();
+
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+    await expect(toast(page)).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Today' }).click();
+    await page.getByRole('button', { name: 'Add 10 Squats' }).click();
+    await expect(status(page)).toHaveText('Logged +10 Squats');
+    await expect(toast(page)).toHaveCount(0, { timeout: 8000 });
+  });
+}
+
+test('pressing Undo from the keyboard puts focus on the item card', async ({ page }, info) => {
+  await seedFixture(page, info);
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'Add 25 Squats' }).click();
+  await undo(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(reps(page, 'Squats')).toHaveAttribute('aria-valuenow', '30');
+  await expect(toast(page)).toHaveCount(0);
+  const card = page.locator('.item-card').filter({ has: page.getByRole('heading', { name: 'Squats' }) });
+  await expect(card).toBeFocused();
+  // The next Tab goes on from the card, into its own controls.
+  await expect(page.locator('body')).not.toBeFocused();
+});
+
+test('the celebration ends, and plays again when the day is completed again after an undo', async ({ page }, info) => {
+  await seedFixture(page, info);
+  await page.goto('./#/');
+  const burst = page.locator('.hero-burst');
+  await addCustom(page, 'Push-ups', 40);
+  await addCustom(page, 'Squats', 70);
+  await expect(hero(page)).toHaveAttribute('data-celebrate', 'true');
+  await expect(burst).toHaveCount(1);
+  // It covers only the moment the day became done.
+  await expect(hero(page)).not.toHaveAttribute('data-celebrate', { timeout: 4000 });
+  await expect(burst).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Undo the last Squats entry' }).click();
+  await expect(page.locator('.status-pill')).toHaveText('In progress');
+  await addCustom(page, 'Squats', 70);
+  await expect(status(page)).toHaveText('Day complete!');
+  await expect(hero(page)).toHaveAttribute('data-celebrate', 'true');
+  await expect(burst).toHaveCount(1);
+  await expect(hero(page)).not.toHaveAttribute('data-celebrate', { timeout: 4000 });
+});

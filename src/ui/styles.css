@@ -150,6 +150,11 @@ a {
 
 /* ---------- Layout ---------- */
 
+/* Focus scrolls a control clear of the status bar and the floating tab bar, focus ring included. */
+html {
+  scroll-padding: calc(var(--safe-top) + 12px) 0 calc(var(--tab-h) + var(--safe-bottom) + 24px);
+}
+
 .app {
   min-height: 100dvh;
 }

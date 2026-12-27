@@ -15,6 +15,7 @@ export const en = {
     cancel: 'Cancel',
     save: 'Save',
     add: 'Add',
+    undo: 'Undo',
   },
   dates: {
     today: 'Today',
@@ -51,6 +52,15 @@ export const en = {
     finishedBody: (done: number, length: number) => `You completed ${done} of ${plural(length, 'day', 'days')}.`,
     seeCalendar: 'See the calendar',
     startAnother: 'Start another challenge',
+    heroLabel: 'Today',
+    streak: (days: number) => `${days}-day streak`,
+    challengePercent: (percent: number) => `${percent}% of challenge`,
+    weekLabel: 'Recent days',
+    finishedStats: (done: number, longest: number, percent: number) =>
+      `${plural(done, 'day', 'days')} done, longest streak ${plural(longest, 'day', 'days')}, ${percent}% complete`,
+    statDays: 'Days done',
+    statLongest: 'Longest streak',
+    statPercent: 'Complete',
   },
   day: {
     progress: 'Day progress',
@@ -71,6 +81,9 @@ export const en = {
     removePhoto: 'Remove',
     photoAlt: (day: number) => `Progress photo, day ${day}`,
     photoFailed: 'This photo could not be read. Try another one.',
+    toGo: (reps: number) => `${reps} to go`,
+    targetHit: 'Target hit',
+    repsOf: (goal: number) => `/ ${goal} reps`,
   },
   calendar: {
     done: 'Done',
@@ -81,6 +94,12 @@ export const en = {
     days: 'Challenge days',
     cell: (day: number, date: string, status: string) => `Day ${day}, ${date}, ${status}`,
     notFound: 'That day is not part of this challenge.',
+    legend: {
+      done: 'Done',
+      missed: 'Missed',
+      today: 'Today',
+      upcoming: 'Upcoming',
+    },
   },
   photos: {
     emptyTitle: 'No photos yet',
@@ -93,6 +112,11 @@ export const en = {
     previous: 'Previous day',
     next: 'Next day',
     compareTitle: (a: number, b: number) => `Day ${a} and day ${b}`,
+    emptyAction: 'Go to Today',
+  },
+  toast: {
+    logged: (reps: number, item: string) => `Logged +${reps} ${item}`,
+    dayComplete: 'Day complete!',
   },
   settings: {
     challenges: 'Challenges',

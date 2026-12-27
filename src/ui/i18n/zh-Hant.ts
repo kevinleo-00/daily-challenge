@@ -6,6 +6,7 @@ export const zhHant: Messages = {
     cancel: '取消',
     save: '儲存',
     add: '新增',
+    undo: '復原',
   },
   dates: {
     today: '今天',
@@ -41,6 +42,14 @@ export const zhHant: Messages = {
     finishedBody: (done, length) => `你完成了 ${length} 天中的 ${done} 天。`,
     seeCalendar: '查看日曆',
     startAnother: '開始新的挑戰',
+    heroLabel: '今天',
+    streak: (days) => `連續 ${days} 天`,
+    challengePercent: (percent) => `挑戰完成 ${percent}%`,
+    weekLabel: '最近幾天',
+    finishedStats: (done, longest, percent) => `完成 ${done} 天，最長連續 ${longest} 天，完成率 ${percent}%`,
+    statDays: '完成天數',
+    statLongest: '最長連續',
+    statPercent: '完成率',
   },
   day: {
     progress: '當天進度',
@@ -61,6 +70,9 @@ export const zhHant: Messages = {
     removePhoto: '移除',
     photoAlt: (day) => `第 ${day} 天的進度照片`,
     photoFailed: '無法讀取這張照片，請換一張試試。',
+    toGo: (reps) => `還差 ${reps} 次`,
+    targetHit: '已達標',
+    repsOf: (goal) => `/ ${goal} 次`,
   },
   calendar: {
     done: '完成',
@@ -71,6 +83,12 @@ export const zhHant: Messages = {
     days: '挑戰日',
     cell: (day, date, status) => `第 ${day} 天，${date}，${status}`,
     notFound: '這一天不在這個挑戰中。',
+    legend: {
+      done: '已完成',
+      missed: '未完成',
+      today: '今天',
+      upcoming: '未開始',
+    },
   },
   photos: {
     emptyTitle: '還沒有照片',
@@ -83,6 +101,11 @@ export const zhHant: Messages = {
     previous: '前一天',
     next: '後一天',
     compareTitle: (a, b) => `第 ${a} 天和第 ${b} 天`,
+    emptyAction: '前往今天',
+  },
+  toast: {
+    logged: (reps, item) => `已記錄 ${item} +${reps}`,
+    dayComplete: '今天的目標完成了！',
   },
   settings: {
     challenges: '挑戰',

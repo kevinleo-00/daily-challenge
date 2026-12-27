@@ -6,6 +6,7 @@ export const ko: Messages = {
     cancel: '취소',
     save: '저장',
     add: '추가',
+    undo: '실행 취소',
   },
   dates: {
     today: '오늘',
@@ -41,6 +42,14 @@ export const ko: Messages = {
     finishedBody: (done, length) => `${length}일 중 ${done}일을 완료했습니다.`,
     seeCalendar: '캘린더 보기',
     startAnother: '새 챌린지 시작하기',
+    heroLabel: '오늘',
+    streak: (days) => `${days}일 연속`,
+    challengePercent: (percent) => `챌린지 ${percent}%`,
+    weekLabel: '최근 기록',
+    finishedStats: (done, longest, percent) => `완료 ${done}일, 최장 연속 ${longest}일, 달성률 ${percent}%`,
+    statDays: '완료한 날',
+    statLongest: '최장 연속',
+    statPercent: '달성률',
   },
   day: {
     progress: '오늘의 진행률',
@@ -61,6 +70,9 @@ export const ko: Messages = {
     removePhoto: '삭제',
     photoAlt: (day) => `${day}일째 진행 사진`,
     photoFailed: '이 사진을 읽을 수 없습니다. 다른 사진을 선택해 주세요.',
+    toGo: (reps) => `${reps}회 남음`,
+    targetHit: '목표 달성',
+    repsOf: (goal) => `/ ${goal}회`,
   },
   calendar: {
     done: '완료',
@@ -71,6 +83,12 @@ export const ko: Messages = {
     days: '챌린지 날짜',
     cell: (day, date, status) => `${day}일째, ${date}, ${status}`,
     notFound: '이 날짜는 챌린지 기간이 아닙니다.',
+    legend: {
+      done: '완료',
+      missed: '놓침',
+      today: '오늘',
+      upcoming: '예정',
+    },
   },
   photos: {
     emptyTitle: '아직 사진이 없습니다',
@@ -83,6 +101,11 @@ export const ko: Messages = {
     previous: '이전 날',
     next: '다음 날',
     compareTitle: (a, b) => `${a}일째와 ${b}일째`,
+    emptyAction: '오늘로 이동',
+  },
+  toast: {
+    logged: (reps, item) => `${item} +${reps}회 기록됨`,
+    dayComplete: '오늘 목표 달성!',
   },
   settings: {
     challenges: '챌린지',

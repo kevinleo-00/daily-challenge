@@ -1,6 +1,9 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { addDays, toLocalDate } from '../src/domain/dates';
 import type { Locale, ThemeId } from '../src/domain/types';
+import { shortDate } from '../src/ui/format';
 import { i18n } from '../src/ui/i18n';
+import { DAYS_IN, MISSED_DAYS } from './fixture';
 import { seedFixture } from './seed';
 
 /**
@@ -79,10 +82,14 @@ test.describe('calendar', () => {
     for (const cell of await days.locator('.day-cell').all()) {
       await expect(cell).toHaveAttribute('aria-label', /^Day \d+, .+, (Done|Missed|In progress|Upcoming)$/);
     }
-    await expect(days.getByRole('link', { name: `Day 6, Dec 11, ${t.status.missed}` })).toBeVisible();
+    // The fixture's dates move with today, so the missed day's date is worked out, not written down.
+    const start = addDays(toLocalDate(new Date()), -DAYS_IN);
+    const missed = MISSED_DAYS[0]!;
+    const date = shortDate(addDays(start, missed - 1), 'en');
+    await expect(days.getByRole('link', { name: `Day ${missed}, ${date}, ${t.status.missed}` })).toBeVisible();
 
     await days.getByRole('link', { name: /^Day 3,/ }).click();
-    await expect(page).toHaveURL(/#\/calendar\/2026-12-08$/);
+    await expect(page).toHaveURL(new RegExp(`#/calendar/${addDays(start, 2)}$`));
   });
 
   test('done days are a soft tint, missed days are outlined, today is ringed, upcoming days are muted', async ({ page }, info) => {

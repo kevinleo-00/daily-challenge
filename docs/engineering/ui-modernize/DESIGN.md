@@ -129,10 +129,13 @@ New tokens (Classic light, Classic dark, Pixel):
 --hero-bg: linear-gradient(135deg, #1d6fd6, #5b4ff5);   /* dark: #1b4f9c -> #3b2fb0; Pixel: flat window color */
 --on-hero: #fff;
 --accent-2: #5b4ff5;
+--accent: #1862c0; --accent-soft: rgba(24, 98, 192, .10); --on-accent: #fff;   /* dark: #529df4, rgba(82, 157, 244, .16), #03142c */
 --dur-1: 120ms; --dur-2: 240ms; --ease: cubic-bezier(.2,.8,.2,1);
 --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 --dock-glass: color-mix(in srgb, var(--surface) 78%, transparent);
 ```
+
+Accent retune (2026-12-27, after ticket 12's audit): every text use of the Classic accent meets 4.5:1. Light `--accent` went from #1d6fd6 to #1862c0 and its tint from 12% to 10%, so accent text on a secondary button sitting on the page background clears 4.5:1. Dark `--accent` went from #3d8ff0 to #529df4 (tint 18% to 16%); a blue light enough to read as text on dark surfaces is too light for white text, so dark `--on-accent` is a dark navy, as dark `--on-done` already is. The hero gradient keeps its own colors. `e2e/accent-contrast.spec.ts` audits every screen.
 
 `@media (prefers-reduced-motion: reduce)` sets `--dur-1` and `--dur-2` to `0ms` and disables keyframe animations. Pixel sets durations to 0 and uses its existing stepped look.
 

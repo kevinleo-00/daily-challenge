@@ -7,8 +7,9 @@
   --text: #111114;
   --text-2: #64646b;
   --border: rgba(60, 60, 67, 0.16);
-  --accent: #1d6fd6;
-  --accent-soft: rgba(29, 111, 214, 0.12);
+  /* Accent text on the page, a card or the accent tint, and white on an accent fill, all meet 4.5:1 (e2e/accent-contrast.spec.ts). */
+  --accent: #1862c0;
+  --accent-soft: rgba(24, 98, 192, 0.1);
   --on-accent: #ffffff;
   --done: #15803d;
   --done-soft: rgba(21, 128, 61, 0.1);
@@ -60,8 +61,10 @@
     --text: #f2f2f7;
     --text-2: #9a9aa1;
     --border: rgba(84, 84, 88, 0.6);
-    --accent: #3d8ff0;
-    --accent-soft: rgba(61, 143, 240, 0.18);
+    /* A blue light enough to read as text on black needs dark text on it as a fill, like --on-done. */
+    --accent: #529df4;
+    --accent-soft: rgba(82, 157, 244, 0.16);
+    --on-accent: #03142c;
     --done: #32c15c;
     --done-soft: rgba(50, 193, 92, 0.14);
     --on-done: #04210d;

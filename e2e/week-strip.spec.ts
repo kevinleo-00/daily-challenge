@@ -1,15 +1,15 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addDays, toLocalDate } from '../src/domain/dates';
-import { DAYS_IN } from './fixture';
+import { addDays } from '../src/domain/dates';
+import { DAYS_IN, PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 const strip = (page: Page) => page.getByRole('list', { name: 'Recent days', exact: true });
 const hero = (page: Page) => page.getByRole('region', { name: 'Day progress', exact: true });
-const dayDate = (day: number) => addDays(toLocalDate(new Date()), day - 1 - DAYS_IN);
+const dayDate = (day: number) => addDays(PINNED_TODAY, day - 1 - DAYS_IN);
 const short = (day: number) => new Date(`${dayDate(day)}T00:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 test('mid-challenge the strip shows the last seven days, each named with its date and status', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   const s = strip(page);
 
@@ -35,14 +35,14 @@ test('mid-challenge the strip shows the last seven days, each named with its dat
 test('a missed day shows as missed', async ({ page }, info) => {
   // Day 13 was missed: from day 19, the strip shows days 13 to 19.
   await page.clock.setFixedTime(new Date(`${dayDate(19)}T12:00:00`));
-  await seedFixture(page, info);
+  await seedFixture(page, info, { today: PINNED_TODAY });
   await page.goto('./#/');
   await expect(strip(page).getByRole('listitem')).toHaveCount(7);
   await expect(strip(page).getByRole('link', { name: `Day 13, ${short(13)}, Missed`, exact: true })).toBeVisible();
 });
 
 test('each day has a hit area of at least 44 px', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   const s = strip(page);
   const targets = await s.locator('li > *').all();
@@ -55,7 +55,7 @@ test('each day has a hit area of at least 44 px', async ({ page }, info) => {
 });
 
 test('tapping a past day opens that day', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   await strip(page).getByRole('link', { name: `Day 17, ${short(17)}, Done`, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`#/calendar/${dayDate(17)}$`));
@@ -65,7 +65,7 @@ test('tapping a past day opens that day', async ({ page }, info) => {
 test('on day 3 the strip shows only the days so far', async ({ page }, info) => {
   // The fixture logged day 3 in full, so on day 3 itself it is already done.
   await page.clock.setFixedTime(new Date(`${dayDate(3)}T12:00:00`));
-  await seedFixture(page, info);
+  await seedFixture(page, info, { today: PINNED_TODAY });
   await page.goto('./#/');
   const s = strip(page);
   await expect(s.getByRole('listitem')).toHaveCount(3);
@@ -76,7 +76,7 @@ test('on day 3 the strip shows only the days so far', async ({ page }, info) => 
 
 test('the strip is not shown before the challenge starts', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date(`${dayDate(-2)}T12:00:00`));
-  await seedFixture(page, info);
+  await seedFixture(page, info, { today: PINNED_TODAY });
   await page.goto('./#/');
   await expect(page.getByText('Starts in 3 days')).toBeVisible();
   await expect(strip(page)).toHaveCount(0);

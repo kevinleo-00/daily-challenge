@@ -1,13 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
-import { addDays, toLocalDate } from '../src/domain/dates';
-import { DAYS_IN } from './fixture';
+import { addDays } from '../src/domain/dates';
+import { DAYS_IN, PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 const card = (page: Page, item: string) => page.locator('.item-card').filter({ has: page.getByRole('heading', { name: item, exact: true }) });
-const dayDate = (day: number) => addDays(toLocalDate(new Date()), day - 1 - DAYS_IN);
+const dayDate = (day: number) => addDays(PINNED_TODAY, day - 1 - DAYS_IN);
 
 test('each card says how many reps are left, or that the target is hit', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
 
   // Fixture today: 60 push-ups, 100 sit-ups, 30 squats of 100 each.
@@ -30,7 +30,7 @@ test('each card says how many reps are left, or that the target is hit', async (
 });
 
 test('a past day shows the same refreshed cards', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto(`./#/calendar/${dayDate(13)}`);
 
   // Day 13: 100 push-ups, 40 sit-ups, no squats.
@@ -41,7 +41,7 @@ test('a past day shows the same refreshed cards', async ({ page }, info) => {
 });
 
 test('a done card has a tinted icon tile and larger numerals', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
 
   const style = (item: string) =>
@@ -71,7 +71,7 @@ test('a done card has a tinted icon tile and larger numerals', async ({ page }, 
 });
 
 test('the bar is a 10 px gradient that animates width within 300 ms', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
 
   const bar = page.getByRole('progressbar', { name: 'Push-ups', exact: true });
@@ -93,7 +93,7 @@ test('the bar is a 10 px gradient that animates width within 300 ms', async ({ p
 
 test('the bar and chips do not animate under reduced motion', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
 
   const c = card(page, 'Push-ups');
@@ -104,7 +104,7 @@ test('the bar and chips do not animate under reduced motion', async ({ page }, i
 });
 
 test('chips keep a 44 px hit area and a name, and scale down while pressed', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
 
   const c = card(page, 'Push-ups');

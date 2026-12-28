@@ -3,11 +3,12 @@
 // goes to test-results/screens, other languages to a subfolder named by locale.
 import { expect, type Page, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { addDays, toLocalDate } from '../src/domain/dates';
+import { addDays } from '../src/domain/dates';
 import { type Locale, LOCALES, type ThemeId } from '../src/domain/types';
 import { shortDate } from '../src/ui/format';
 import { i18n, LANGUAGE_NAMES } from '../src/ui/i18n';
-import { DAYS_IN, fixtureJson, fixturePhotos, MISSED_DAYS } from './fixture';
+import { DAYS_IN, fixtureJson, fixturePhotos, MISSED_DAYS, PINNED_TODAY } from './fixture';
+import { pinClock } from './seed';
 
 const DIR = 'test-results/screens';
 
@@ -45,6 +46,8 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
         const tab = (label: string) => page.getByRole('navigation').getByRole('link', { name: label, exact: true });
         const bottom = () => page.evaluate(() => scrollTo(0, document.body.scrollHeight));
 
+        // Pinned, so a run that crosses real midnight sees one day and the shots show the same dates every run.
+        await pinClock(page);
         await page.goto('./#/settings');
         await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: new RegExp(theme, 'i') }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -62,7 +65,7 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
         await shot('03-photos-empty');
 
         const path = info.outputPath('fixture.json');
-        await writeFile(path, fixtureJson(await fixturePhotos(page), theme, locale, locale));
+        await writeFile(path, fixtureJson(await fixturePhotos(page, PINNED_TODAY), theme, locale, locale, PINNED_TODAY));
         await seed(page, path, locale);
 
         await tab(t.tabs.today).click();
@@ -77,7 +80,7 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
 
         await tab(t.tabs.calendar).click();
         await shot('07-calendar');
-        const start = addDays(toLocalDate(new Date()), -DAYS_IN);
+        const start = addDays(PINNED_TODAY, -DAYS_IN);
         const missed = MISSED_DAYS[1]!;
         const label = t.calendar.cell(missed, shortDate(addDays(start, missed - 1), locale), t.status.missed);
         await page.getByRole('link', { name: label }).click();
@@ -125,7 +128,7 @@ for (const { name: variant, colorScheme, theme, locales } of variants) {
         await shot('18-today-finished');
 
         // Log the finished challenge's three missed days, so Today shows the no-missed-days card.
-        const pastStart = addDays(toLocalDate(new Date()), -60);
+        const pastStart = addDays(PINNED_TODAY, -60);
         for (const day of [28, 29, 30]) {
           await tab(t.tabs.calendar).click();
           await page.getByRole('link', { name: t.calendar.cell(day, shortDate(addDays(pastStart, day - 1), locale), t.status.missed) }).click();

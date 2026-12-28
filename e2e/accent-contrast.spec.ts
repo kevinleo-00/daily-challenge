@@ -7,7 +7,7 @@ import { addDays } from '../src/domain/dates';
 import { shortDate } from '../src/ui/format';
 import { i18n } from '../src/ui/i18n';
 import { PINNED_TODAY } from './fixture';
-import { seedFixture } from './seed';
+import { pinClock, seedFixture } from './seed';
 
 type Finding = { what: string; ratio: number };
 
@@ -78,7 +78,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const close = () => page.getByRole('button', { name: t.common.close }).click();
 
       // Pinned, so the finished challenge's missed days are known dates.
-      await page.clock.install({ time: new Date(`${PINNED_TODAY}T12:00:00`) });
+      await pinClock(page);
       await page.goto('./#/today');
       await expect(page.getByText(t.today.emptyTitle)).toBeVisible();
       await check('empty Today');

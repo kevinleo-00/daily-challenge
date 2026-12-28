@@ -3,7 +3,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { addDays } from '../src/domain/dates';
 import { DAYS_IN, PINNED_TODAY } from './fixture';
-import { seedFixture } from './seed';
+import { pinClock, seedFixture } from './seed';
 
 const hero = (page: Page) => page.getByRole('region', { name: 'Day progress', exact: true });
 const strip = (page: Page) => page.getByRole('list', { name: 'Recent days', exact: true });
@@ -13,7 +13,7 @@ const short = (day: number) => new Date(`${dayDate(day)}T00:00:00Z`).toLocaleDat
 
 async function openTodayBeforeMidnight(page: Page, info: Parameters<typeof seedFixture>[1]) {
   // Fixture: today is day 21 (in progress), days 14 to 20 done, so a 7-day streak.
-  await page.clock.install({ time: new Date(`${dayDate(21)}T23:58:30`) });
+  await pinClock(page, '23:58:30');
   await seedFixture(page, info, { today: PINNED_TODAY });
   await page.goto('./#/');
   await expect(page.getByText('Day 21 of 75', { exact: true })).toBeVisible();

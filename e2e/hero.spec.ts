@@ -1,14 +1,14 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { addDays, toLocalDate } from '../src/domain/dates';
+import { addDays } from '../src/domain/dates';
 import type { ThemeId } from '../src/domain/types';
-import { DAYS_IN } from './fixture';
+import { DAYS_IN, PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 const hero = (page: Page) => page.getByRole('region', { name: 'Day progress', exact: true });
-const dayDate = (day: number) => addDays(toLocalDate(new Date()), day - 1 - DAYS_IN);
+const dayDate = (day: number) => addDays(PINNED_TODAY, day - 1 - DAYS_IN);
 
 test('Today hero shows the day progress, reps left, streak, and challenge percent', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   const h = hero(page);
 
@@ -25,7 +25,7 @@ test('Today hero shows the day progress, reps left, streak, and challenge percen
 });
 
 test('the ring counts each exercise only up to its target', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   const h = hero(page);
 
@@ -45,7 +45,7 @@ test('the ring counts each exercise only up to its target', async ({ page }, inf
 });
 
 test('a past day shows the hero without the Today label, streak, or challenge percent', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto(`./#/calendar/${dayDate(13)}`);
   const h = hero(page);
 
@@ -127,7 +127,7 @@ for (const { name, colorScheme, theme } of [
 ] as const satisfies readonly { name: string; colorScheme: 'light' | 'dark'; theme: ThemeId }[]) {
   test(`hero text meets contrast on its background in ${name}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme });
-    await seedFixture(page, info, { theme });
+    await seedFixture(page, info, { theme, pinned: true });
     for (const path of ['./#/', `./#/calendar/${dayDate(13)}`]) {
       await page.goto(path);
       const results = await heroContrast(hero(page));
@@ -138,7 +138,7 @@ for (const { name, colorScheme, theme } of [
 }
 
 test('logging reps does not move the hero or the cards, even when the count gains a digit', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   // Day 6 was missed with nothing logged, so its count runs 0, 10, 35, 110.
   await page.goto(`./#/calendar/${dayDate(6)}`);
   const h = hero(page);
@@ -169,7 +169,7 @@ test('logging reps does not move the hero or the cards, even when the count gain
 });
 
 test('completing the day does not move the hero or the cards', async ({ page }, info) => {
-  await seedFixture(page, info);
+  await seedFixture(page, info, { pinned: true });
   await page.goto('./#/');
   const h = hero(page);
   const lastCard = page.getByRole('progressbar', { name: 'Squats', exact: true });

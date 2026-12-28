@@ -1,11 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
-import { addDays, toLocalDate } from '../src/domain/dates';
+import { addDays } from '../src/domain/dates';
 import { shortDate } from '../src/ui/format';
-import { DAYS_IN, fixtureJson, fixturePhotos, MISSED_DAYS } from './fixture';
+import { DAYS_IN, MISSED_DAYS, PINNED_TODAY } from './fixture';
 import { readSaved } from './saved';
+import { pinClock, seedFixture } from './seed';
 
-const today = () => toLocalDate(new Date());
+// The browser is pinned to this date, so a run that crosses real midnight still sees one day.
+const today = () => PINNED_TODAY;
 const dayCell = (page: Page, day: number, date: string) =>
   page.getByRole('list', { name: 'Challenge days' }).getByLabel(new RegExp(`^Day ${day}, ${shortDate(date as never, 'en')},`));
 const progress = (page: Page, item: string) => page.getByRole('progressbar', { name: item, exact: true });
@@ -59,6 +61,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('create a challenge, log reps in chunks, undo, complete the day, attach a photo, and round-trip a backup', async ({ page }, info) => {
+  await pinClock(page);
   await page.goto('./');
   await expect(page.getByText('No challenge yet')).toBeVisible();
 
@@ -152,12 +155,7 @@ test('create a challenge, log reps in chunks, undo, complete the day, attach a p
 });
 
 test('a challenge that started in the past shows missed days, and a missed day can be fixed from the calendar', async ({ page }, info) => {
-  await page.goto('./#/settings');
-  const path = info.outputPath('fixture.json');
-  await writeFile(path, fixtureJson(await fixturePhotos(page)));
-  await page.getByLabel('Backup file').setInputFiles(path);
-  await page.getByRole('button', { name: 'Replace with backup' }).click();
-  await expect(page.getByRole('status')).toHaveText('Backup imported.');
+  await seedFixture(page, info, { pinned: true });
 
   const start = addDays(today(), -DAYS_IN);
   await page.getByRole('link', { name: 'Calendar' }).click();

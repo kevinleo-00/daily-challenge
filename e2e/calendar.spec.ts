@@ -39,8 +39,7 @@ const textContrast = (el: Locator) =>
 
 /** Opens the calendar on the pinned date at noon, so a run that crosses real midnight sees the same days. */
 async function openCalendar(page: Page, info: Parameters<typeof seedFixture>[1], opts: { theme?: ThemeId; locale?: Locale } = {}) {
-  await page.clock.install({ time: new Date(`${PINNED_TODAY}T12:00:00`) });
-  await seedFixture(page, info, { ...opts, today: PINNED_TODAY });
+  await seedFixture(page, info, { ...opts, pinned: true });
   await page.goto('./#/calendar');
   const { t } = i18n(opts.locale ?? 'en');
   const days = page.getByRole('list', { name: t.calendar.days });

@@ -1,11 +1,15 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { challengeDates } from '../../domain/challenge';
 import { photoKey, type PhotoKey } from '../../domain/photo';
 import type { LocalDate } from '../../domain/types';
 import { usePhotoIndex, usePhotoUrl } from '../../store/photos';
+import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
+import { useModal } from '../components/modal';
 import { shortDate } from '../format';
 import { useI18n } from '../i18n';
+import { href } from '../route';
 import { useActiveChallenge } from '../useActiveChallenge';
 
 interface Photo {
@@ -20,7 +24,8 @@ export function PhotosScreen() {
   const { locale, t } = useI18n();
   const [viewing, setViewing] = useState<number | null>(null);
   const [comparing, setComparing] = useState(false);
-  const [picked, setPicked] = useState<Photo[]>([]);
+  // Picks are held by key: the photo objects below are rebuilt on every render.
+  const [picked, setPicked] = useState<PhotoKey[]>([]);
 
   const photos: Photo[] = challenge
     ? challengeDates(challenge).flatMap((date, i) => {
@@ -35,9 +40,9 @@ export function PhotosScreen() {
   };
   const tap = (photo: Photo, i: number) => {
     if (!comparing) return setViewing(i);
-    setPicked(picked.includes(photo) ? picked.filter((p) => p !== photo) : [...picked, photo].slice(-2));
+    setPicked(picked.includes(photo.key) ? picked.filter((key) => key !== photo.key) : [...picked, photo.key].slice(-2));
   };
-  const [first, second] = [...picked].sort((a, b) => a.day - b.day);
+  const [first, second] = photos.filter((photo) => picked.includes(photo.key));
 
   return (
     <>
@@ -56,10 +61,16 @@ export function PhotosScreen() {
       </header>
 
       {photos.length === 0 ? (
-        <div className="empty">
-          <p className="empty-title">{t.photos.emptyTitle}</p>
-          <p>{t.photos.emptyBody}</p>
-        </div>
+        <EmptyState
+          icon="camera"
+          title={t.photos.emptyTitle}
+          body={t.photos.emptyBody}
+          action={
+            <a className="button" href={href({ name: 'today' })}>
+              {t.photos.emptyAction}
+            </a>
+          }
+        />
       ) : (
         <>
           {comparing && <p className="group-note compare-hint">{t.photos.pickTwo}</p>}
@@ -70,12 +81,12 @@ export function PhotosScreen() {
                   type="button"
                   className="photo-thumb"
                   aria-label={t.photos.open(photo.day, shortDate(photo.date, locale))}
-                  aria-pressed={comparing ? picked.includes(photo) : undefined}
+                  aria-pressed={comparing ? picked.includes(photo.key) : undefined}
                   onClick={() => tap(photo, i)}
                 >
                   <PhotoImage photoKey={photo.key} alt="" lazy />
                   <span className="photo-caption">{t.photos.day(photo.day)}</span>
-                  {comparing && picked.includes(photo) && (
+                  {comparing && picked.includes(photo.key) && (
                     <span className="photo-picked">
                       <Icon name="check" size={18} />
                     </span>
@@ -169,15 +180,13 @@ function PhotoViewer({ photos, index, onIndex, onClose }: { photos: Photo[]; ind
   );
 }
 
+/** A full-screen modal dialog: the rest of the page is inert while it is open, like a sheet. */
 function Overlay({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const { t } = useI18n();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="viewer" role="dialog" aria-modal="true" aria-label={title}>
+  const layer = useRef<HTMLDivElement>(null);
+  useModal({ layer, onClose });
+  return createPortal(
+    <div ref={layer} className="viewer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
       <div className="viewer-bar">
         <h2>{title}</h2>
         <button type="button" className="icon-button" aria-label={t.common.close} onClick={onClose}>
@@ -186,6 +195,7 @@ function Overlay({ title, onClose, footer, children }: { title: string; onClose:
       </div>
       {children}
       {footer && <div className="viewer-bar viewer-footer">{footer}</div>}
-    </div>
+    </div>,
+    document.body,
   );
 }

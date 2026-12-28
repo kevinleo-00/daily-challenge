@@ -6,6 +6,7 @@ export const ja: Messages = {
     cancel: 'キャンセル',
     save: '保存',
     add: '追加',
+    undo: '取り消す',
   },
   dates: {
     today: '今日',
@@ -43,6 +44,14 @@ export const ja: Messages = {
     finishedBody: (done, length) => `${length}日中 ${done}日を達成しました。`,
     seeCalendar: 'カレンダーを見る',
     startAnother: '新しいチャレンジを始める',
+    heroLabel: '今日',
+    streak: (days) => `${days}日連続`,
+    challengePercent: (percent) => `チャレンジの${percent}%`,
+    weekLabel: '最近の記録',
+    finishedStats: (done, longest, percent) => `達成 ${done}日、最長 ${longest}日連続、達成率 ${percent}%`,
+    statDays: '達成日数',
+    statLongest: '最長連続',
+    statPercent: '達成率',
   },
   day: {
     progress: 'その日の進み具合',
@@ -63,6 +72,9 @@ export const ja: Messages = {
     removePhoto: '削除',
     photoAlt: (day) => `${day}日目の記録写真`,
     photoFailed: 'この写真を読み込めませんでした。別の写真を試してください。',
+    toGo: (reps) => `あと ${reps} 回`,
+    targetHit: '目標達成',
+    repsOf: (goal) => `/ ${goal} 回`,
   },
   calendar: {
     done: '達成',
@@ -73,6 +85,12 @@ export const ja: Messages = {
     days: 'チャレンジの日',
     cell: (day, date, status) => `${day}日目、${date}、${status}`,
     notFound: 'この日はチャレンジの期間外です。',
+    legend: {
+      done: '達成',
+      missed: '未達成',
+      today: '今日',
+      upcoming: 'これから',
+    },
   },
   photos: {
     emptyTitle: '写真はまだありません',
@@ -85,6 +103,11 @@ export const ja: Messages = {
     previous: '前の日',
     next: '次の日',
     compareTitle: (a, b) => `${a}日目と${b}日目`,
+    emptyAction: '今日の画面へ',
+  },
+  toast: {
+    logged: (reps, item) => `${item} +${reps} 回を記録`,
+    dayComplete: '今日の目標を達成！',
   },
   settings: {
     challenges: 'チャレンジ',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
-import { challengeSummary, challengeTiming, dayReps, dayStatus, isValidChallenge } from './challenge';
+import { challengeSummary, challengeTiming, dayReps, dayStatus, isValidChallenge, longestStreak, recentDays } from './challenge';
 import { cid, day, iid, lid, sampleChallenge } from './testing';
 import type { ItemId, LocalDate, LogId, RepLog } from './types';
 
@@ -140,5 +140,67 @@ describe('isValidChallenge', () => {
     ['a zero target', { items: [{ id: iid('a'), name: 'Plank', target: 0 }] }],
   ])('rejects %s', (_label, overrides) => {
     expect(isValidChallenge(sampleChallenge(overrides))).toBe(false);
+  });
+});
+
+describe('recentDays', () => {
+  const week = sampleChallenge({ lengthDays: 30 }); // 2026-12-01 to 2026-12-30
+  const recent = (on: string, l = logs()) => recentDays(week, l, day(on));
+
+  it('is empty before the challenge starts', () => {
+    expect(recent('2026-11-30')).toEqual([]);
+  });
+
+  it('shows only the days so far at the start of the challenge', () => {
+    expect(recent('2026-12-01')).toEqual([{ date: day('2026-12-01'), day: 1, status: 'in-progress' }]);
+    expect(recent('2026-12-03', logs(...complete('2026-12-01')))).toEqual([
+      { date: day('2026-12-01'), day: 1, status: 'done' },
+      { date: day('2026-12-02'), day: 2, status: 'missed' },
+      { date: day('2026-12-03'), day: 3, status: 'in-progress' },
+    ]);
+  });
+
+  it('shows the last seven days up to today mid-challenge, oldest first, upcoming days excluded', () => {
+    const days = recent('2026-12-12', logs(...complete('2026-12-12')));
+    expect(days.map((d) => d.day)).toEqual([6, 7, 8, 9, 10, 11, 12]);
+    expect(days.at(-1)).toEqual({ date: day('2026-12-12'), day: 12, status: 'done' });
+    expect(days.some((d) => d.status === 'upcoming')).toBe(false);
+  });
+
+  it('shows the last seven challenge days after the end', () => {
+    expect(recent('2027-02-01').map((d) => d.day)).toEqual([24, 25, 26, 27, 28, 29, 30]);
+  });
+
+  it('takes another count', () => {
+    expect(recentDays(week, logs(), day('2026-12-12'), 3).map((d) => d.day)).toEqual([10, 11, 12]);
+  });
+});
+
+describe('longestStreak', () => {
+  const streak = (on: string, l = logs()) => longestStreak(challenge, l, day(on));
+
+  it('is zero with nothing done', () => {
+    expect(streak('2026-12-03')).toBe(0);
+    expect(streak('2026-11-20')).toBe(0);
+  });
+
+  it('finds the longest run across gaps', () => {
+    // done, missed, done, done; today (12-05) in progress
+    expect(streak('2026-12-05', logs(...complete('2026-12-01', '2026-12-03', '2026-12-04')))).toBe(2);
+  });
+
+  it('counts today once it is done, and not while it is in progress', () => {
+    const l = logs(...complete('2026-12-01', '2026-12-02'), ['2026-12-03', 'push', 100]);
+    expect(streak('2026-12-03', l)).toBe(2);
+    expect(streak('2026-12-03', { ...l, ...logs(['2026-12-03', 'squat', 50]) })).toBe(3);
+  });
+
+  it('ignores logs on days after today', () => {
+    expect(streak('2026-12-02', logs(...complete('2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04')))).toBe(2);
+  });
+
+  it('covers the whole of a finished challenge', () => {
+    expect(streak('2027-01-10', logs(...complete('2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05')))).toBe(5);
+    expect(streak('2027-01-10', logs(...complete('2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05')))).toBe(2);
   });
 });

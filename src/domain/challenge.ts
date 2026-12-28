@@ -91,6 +91,38 @@ export function challengeSummary(challenge: Challenge, logs: Record<LogId, RepLo
   return { done, missed, left, streak, percent: Math.floor((done * 100) / challenge.lengthDays), finished: left === 0 };
 }
 
+/** One challenge day with where it stands, as the week strip shows it. */
+export interface RecentDay {
+  date: LocalDate;
+  /** The 1-based challenge day. */
+  day: number;
+  status: DayStatus;
+}
+
+/** The last `count` challenge days up to and including `today`, oldest first, clamped to the challenge. */
+export function recentDays(challenge: Challenge, logs: Record<LogId, RepLog>, today: LocalDate, count = 7): RecentDay[] {
+  const last = Math.min(daysBetween(challenge.startDate, today), challenge.lengthDays - 1);
+  if (last < 0) return [];
+  const statuses = dayStatuses(challenge, logs, today);
+  const first = Math.max(0, last - count + 1);
+  return statuses.slice(first, last + 1).map((status, i) => ({
+    date: addDays(challenge.startDate, first + i),
+    day: first + i + 1,
+    status,
+  }));
+}
+
+/** Longest run of consecutive done days in the challenge so far. */
+export function longestStreak(challenge: Challenge, logs: Record<LogId, RepLog>, today: LocalDate): number {
+  let longest = 0;
+  let run = 0;
+  for (const status of dayStatuses(challenge, logs, today)) {
+    run = status === 'done' ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return longest;
+}
+
 /** True when the day's reps reach every target. */
 export function isComplete(challenge: Challenge, reps: Reps): boolean {
   return challenge.items.every((item) => (reps.get(item.id) ?? 0) >= item.target);

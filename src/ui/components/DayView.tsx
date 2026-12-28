@@ -1,19 +1,39 @@
-import { useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { dayReps, dayStatus } from '../../domain/challenge';
-import type { Challenge, ChallengeItem, LocalDate, LogId } from '../../domain/types';
+import type { Challenge, ChallengeItem, ItemId, LocalDate, LogId, RepLog } from '../../domain/types';
 import { useAppState, useDispatch } from '../../store/react';
 import { useI18n } from '../i18n';
 import { newId } from '../ids';
+import { DayHero, type DayHeroContext } from './DayHero';
+import { tap } from './feedback';
 import { Icon } from './Icon';
 import { NumberField } from './NumberField';
 import { PhotoSlot } from './PhotoSlot';
-import { Ring } from './Ring';
 import { Sheet } from './Sheet';
+import { useToast } from './Toast';
 
 const QUICK_ADDS = [10, 25];
+/** How long the day-complete celebration plays: the `hero-burst` animation in styles.css and theme-pixel.css. */
+const CELEBRATION_MS = 1100;
 
-/** One challenge day: overall progress, a card per exercise to log reps, and the day's photo. */
-export function DayView({ challenge, date, day, today }: { challenge: Challenge; date: LocalDate; day: number; today: LocalDate }) {
+/** One challenge day: the hero with overall progress, a card per exercise to log reps, and the day's photo. */
+export function DayView({
+  challenge,
+  date,
+  day,
+  today,
+  context,
+  belowHero,
+}: {
+  challenge: Challenge;
+  date: LocalDate;
+  day: number;
+  today: LocalDate;
+  /** What the hero adds around the day's own progress. */
+  context: DayHeroContext;
+  /** Shown between the hero and the exercise cards. */
+  belowHero?: ReactNode;
+}) {
   const { logs } = useAppState();
   const dispatch = useDispatch();
   const { t } = useI18n();
@@ -26,33 +46,83 @@ export function DayView({ challenge, date, day, today }: { challenge: Challenge;
   const goal = challenge.items.reduce((sum, item) => sum + item.target, 0);
   const counted = challenge.items.reduce((sum, item) => sum + Math.min(reps.get(item.id) ?? 0, item.target), 0);
 
-  const log = (item: ChallengeItem, n: number) =>
-    dispatch({ type: 'log/add', id: newId<LogId>(), challengeId: challenge.id, itemId: item.id, date, reps: n, today });
-  const lastChunk = (item: ChallengeItem) =>
-    Object.values(logs).findLast((l) => l.challengeId === challenge.id && l.itemId === item.id && l.date === date)?.reps;
+  const toast = useToast();
+  // Set when a log of ours finishes the day, and cleared when the celebration has played, so it covers
+  // only that change. A new object each time, so finishing the day again restarts the timer. Never
+  // stored, so a reload never replays the celebration.
+  const [celebration, setCelebration] = useState<object | null>(null);
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => setCelebration(null), CELEBRATION_MS);
+    return () => clearTimeout(timer);
+  }, [celebration]);
+  // Each item's card, where focus goes after the toast's Undo removes its button.
+  const cards = useRef(new Map<ItemId, HTMLLIElement>());
+  // The toast's Undo runs later; it reads the logs as they are then, not as they were when it was shown.
+  const latestLogs = useRef(logs);
+  useEffect(() => {
+    latestLogs.current = logs;
+  }, [logs]);
+
+  const log = (item: ChallengeItem, n: number) => {
+    const id = newId<LogId>();
+    const finishes =
+      status !== 'done' && challenge.items.every((i) => (reps.get(i.id) ?? 0) + (i.id === item.id ? n : 0) >= i.target);
+    dispatch({ type: 'log/add', id, challengeId: challenge.id, itemId: item.id, date, reps: n, today });
+    tap();
+    if (finishes) setCelebration({});
+    toast.show({
+      text: finishes ? t.toast.dayComplete : t.toast.logged(n, item.name),
+      action: {
+        label: t.common.undo,
+        // The same undo as the card's chip, but only while this chunk is still the item's latest.
+        run: () => {
+          if (lastLog(latestLogs.current, item)?.id === id) dispatch({ type: 'log/undo', challengeId: challenge.id, itemId: item.id, date });
+        },
+        focusAfter: () => cards.current.get(item.id) ?? null,
+      },
+    });
+  };
+  const lastLog = (all: Record<LogId, RepLog>, item: ChallengeItem) =>
+    Object.values(all).findLast((l) => l.challengeId === challenge.id && l.itemId === item.id && l.date === date);
+  const lastChunk = (item: ChallengeItem) => lastLog(logs, item)?.reps;
 
   return (
     <>
-      <section className="card day-hero">
-        <Ring fraction={counted / goal} label={t.day.progress} />
-        <div className="day-hero-text">
-          <span className="status-pill" data-status={status}>
-            {t.status[status]}
-          </span>
-          <span className="day-hero-reps">{t.day.repsTotal(counted, goal)}</span>
-          {status === 'done' && <span className="day-hero-note">{t.day.complete}</span>}
-          {status === 'upcoming' && <span className="day-hero-note">{t.day.notYet}</span>}
-        </div>
-      </section>
+      <DayHero
+        fraction={counted / goal}
+        counted={counted}
+        goal={goal}
+        status={status}
+        context={context}
+        celebrate={celebration !== null && status === 'done'}
+      />
+      {belowHero}
 
       <ul className="card-list item-list">
         {challenge.items.map((item) => {
           const n = reps.get(item.id) ?? 0;
+          const done = n >= item.target;
           const last = lastChunk(item);
           return (
-            <li key={item.id} className="card item-card" data-done={n >= item.target}>
+            <li
+              key={item.id}
+              ref={(node) => {
+                cards.current.set(item.id, node!);
+                return () => void cards.current.delete(item.id);
+              }}
+              className="card item-card"
+              data-done={done}
+              tabIndex={-1}
+            >
               <div className="item-head">
-                <h2>{item.name}</h2>
+                <span className="item-tile">
+                  <Icon name={done ? 'check' : 'dumbbell'} size={22} />
+                </span>
+                <div className="item-title">
+                  <h2>{item.name}</h2>
+                  <p className="item-sub">{done ? t.day.targetHit : t.day.toGo(item.target - n)}</p>
+                </div>
                 <span className="item-count">
                   <strong>{n}</strong> / {item.target}
                 </span>

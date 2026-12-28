@@ -12,6 +12,7 @@ const paths = {
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  dumbbell: 'M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11',
   compare: 'M4 5h7v14H4zM13 5h7v14h-7z',
 } as const;
 

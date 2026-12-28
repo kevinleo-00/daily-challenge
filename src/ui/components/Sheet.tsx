@@ -1,8 +1,14 @@
-import { type ReactNode, useEffect, useId } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
 import { Icon } from './Icon';
+import { useModal } from './modal';
 
-/** A bottom sheet that sits above everything, including the tab bar. */
+/**
+ * A bottom sheet that sits above everything, including the tab bar. It is modal: it renders at the end
+ * of the body and the rest of the page is inert while it is open. Opening it moves focus into it;
+ * closing it returns focus to whatever opened it.
+ */
 export function Sheet({
   title,
   onClose,
@@ -17,15 +23,22 @@ export function Sheet({
 }) {
   const titleId = useId();
   const { t } = useI18n();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  useModal({ layer: backdrop, dialog, onClose });
 
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className={tall ? 'sheet tall' : 'sheet'} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
+  return createPortal(
+    <div ref={backdrop} className="sheet-backdrop" onClick={onClose}>
+      <div
+        ref={dialog}
+        className={tall ? 'sheet tall' : 'sheet'}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sheet-grabber" aria-hidden="true" />
         <div className="sheet-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="icon-button" aria-label={t.common.close} onClick={onClose}>
@@ -34,7 +47,8 @@ export function Sheet({
         </div>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -7,8 +7,9 @@
   --text: #111114;
   --text-2: #64646b;
   --border: rgba(60, 60, 67, 0.16);
-  --accent: #1d6fd6;
-  --accent-soft: rgba(29, 111, 214, 0.12);
+  /* Accent text on the page, a card or the accent tint, and white on an accent fill, all meet 4.5:1 (e2e/accent-contrast.spec.ts). */
+  --accent: #1862c0;
+  --accent-soft: rgba(24, 98, 192, 0.1);
   --on-accent: #ffffff;
   --done: #15803d;
   --done-soft: rgba(21, 128, 61, 0.1);
@@ -20,8 +21,25 @@
   --sheet-cell: #ffffff;
   --segment-on: #ffffff;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  /* Resting cards, and raised things like the Today hero. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(17, 17, 20, 0.06);
+  --elev-2: 0 12px 30px rgba(45, 70, 200, 0.28);
+  --accent-2: #5b4ff5;
+  --hero-bg: linear-gradient(135deg, #1d6fd6, #5b4ff5);
+  --on-hero: #ffffff;
+  /* Solid here; the @supports block below swaps in a translucent mix where color-mix works. */
+  --dock-glass: #f9f9fb;
+  --focus-ring: 3px solid var(--accent);
+  --focus-offset: 2px;
+
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --radius: 14px;
+  --radius-s: 12px;
+  --radius-m: 20px;
+  --radius-l: 28px;
   /* Multiplies every corner radius; 0 makes all corners square. */
   --rounding: 1;
   --gutter: 16px;
@@ -43,8 +61,10 @@
     --text: #f2f2f7;
     --text-2: #9a9aa1;
     --border: rgba(84, 84, 88, 0.6);
-    --accent: #3d8ff0;
-    --accent-soft: rgba(61, 143, 240, 0.18);
+    /* A blue light enough to read as text on black needs dark text on it as a fill, like --on-done. */
+    --accent: #529df4;
+    --accent-soft: rgba(82, 157, 244, 0.16);
+    --on-accent: #03142c;
     --done: #32c15c;
     --done-soft: rgba(50, 193, 92, 0.14);
     --on-done: #04210d;
@@ -55,6 +75,18 @@
     --sheet-cell: #2c2c2e;
     --segment-on: #636366;
     --shadow: none;
+    --elev-1: none;
+    --elev-2: 0 12px 30px rgba(40, 40, 160, 0.4);
+    --accent-2: #7a70ff;
+    --hero-bg: linear-gradient(135deg, #1b4f9c, #3b2fb0);
+    --dock-glass: #161618;
+  }
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root,
+  [data-theme='classic'] {
+    --dock-glass: color-mix(in srgb, var(--surface) 78%, transparent);
   }
 }
 
@@ -121,6 +153,11 @@ a {
 
 /* ---------- Layout ---------- */
 
+/* Focus scrolls a control clear of the status bar and the floating tab bar, focus ring included. */
+html {
+  scroll-padding: calc(var(--safe-top) + 12px) 0 calc(var(--tab-h) + var(--safe-bottom) + 24px);
+}
+
 .app {
   min-height: 100dvh;
 }
@@ -143,23 +180,37 @@ a {
 .screen-header h1 {
   font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
+/* The tab bar floats over the content, inset to the content column and clear of the home indicator. */
 .dock {
   position: fixed;
-  inset: auto 0 0;
+  left: 0;
+  right: 0;
+  bottom: max(12px, calc(var(--safe-bottom) - 12px));
   z-index: 10;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(640px - 2 * var(--gutter));
+  margin: 0 auto;
   background: var(--dock-bg);
-  border-top: 0.5px solid var(--border);
-  padding-bottom: var(--safe-bottom);
+  border: 0.5px solid var(--border);
+  border-radius: calc(24px * var(--rounding));
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Without backdrop-filter the bar keeps the opaque dock color, so text beneath never shows through unblurred. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .dock {
+    background: var(--dock-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
 }
 
 .tab-bar {
   display: flex;
   height: var(--tab-h);
-  max-width: 640px;
-  margin: 0 auto;
 }
 
 .tab {
@@ -169,16 +220,50 @@ a {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 0;
   font-size: 11px;
   font-weight: 500;
   color: var(--text-2);
+  border-radius: calc(24px * var(--rounding));
+}
+
+/* The icon doubles as the pill that fills in under the active tab. */
+.tab svg {
+  box-sizing: content-box;
+  padding: 3px 16px;
+  border-radius: calc(15px * var(--rounding));
+  transition: background-color var(--dur-1) var(--ease);
 }
 
 .tab.active {
   color: var(--accent);
+  font-weight: 600;
+}
+
+.tab.active svg {
+  background: var(--accent-soft);
 }
 
 /* ---------- Controls ---------- */
+
+/* Keyboard focus gets a clear ring on every control; pointer and touch focus do not. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.button,
+.chip,
+.icon-button {
+  transition:
+    opacity var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease);
+}
 
 .button {
   display: inline-flex;
@@ -188,7 +273,7 @@ a {
   min-height: 50px;
   padding: 0 20px;
   border: 0;
-  border-radius: calc(12px * var(--rounding));
+  border-radius: calc(var(--radius-s) * var(--rounding));
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -366,9 +451,9 @@ a {
 .card {
   display: block;
   background: var(--surface);
-  border-radius: calc(var(--radius) * var(--rounding));
+  border-radius: calc(var(--radius-m) * var(--rounding));
   padding: 16px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--elev-1);
 }
 
 section.card {
@@ -394,28 +479,45 @@ section.card {
 }
 
 
+/* ---------- Empty state ---------- */
+
+/* Nothing to show yet: an icon in a tinted disc, a title, what to do about it, and one action. */
 .empty {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   justify-items: center;
   text-align: center;
-  padding: 48px 24px;
+  padding: 56px 24px 32px;
   color: var(--text-2);
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 12px;
+  border-radius: calc(44px * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.empty-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.empty-body {
+  max-width: 34ch;
 }
 
 .empty .button {
   width: auto;
-  margin-top: 8px;
-}
-
-.empty.compact {
-  padding: 28px 24px 8px;
-}
-
-.empty-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text);
+  min-width: 220px;
+  max-width: 100%;
+  margin-top: 16px;
 }
 
 /* ---------- Screen titles ---------- */
@@ -458,10 +560,16 @@ section.card {
 /* ---------- Day ---------- */
 
 .day-hero {
-  display: flex;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   margin-top: 4px;
+  padding: 20px;
+  background: var(--hero-bg);
+  color: var(--on-hero);
+  border-radius: calc(var(--radius-l) * var(--rounding));
+  box-shadow: var(--elev-2);
 }
 
 .ring {
@@ -493,6 +601,20 @@ section.card {
   display: none;
 }
 
+.day-hero .ring {
+  width: 132px;
+  height: 132px;
+}
+
+.day-hero .ring-track {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.day-hero .ring-fill,
+.day-hero .ring[data-complete='true'] .ring-fill {
+  stroke: var(--on-hero);
+}
+
 .ring-text {
   fill: var(--text);
   font-size: 22px;
@@ -502,11 +624,35 @@ section.card {
   dominant-baseline: central;
 }
 
+.ring-caption {
+  fill: var(--text-2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.day-hero :is(.ring-text, .ring-caption) {
+  fill: var(--on-hero);
+}
+
+.day-hero .ring-text {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
 .day-hero-text {
   display: grid;
   justify-items: start;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
+}
+
+.day-hero-text > p {
+  margin: 0;
 }
 
 .status-pill {
@@ -545,15 +691,62 @@ section.card {
   color: var(--status-fg);
 }
 
+/* Hero text stays solid white: translucent white falls under 4.5:1 on the light end of the gradient. */
 .day-hero-reps {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
+  line-height: 1.15;
+}
+
+.day-hero-reps strong {
+  display: inline-grid;
+  justify-items: end;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
+/* A hidden copy of the longest text this line can show holds its size, so updates never move the layout. */
+.day-hero-reps strong > span,
+.day-hero-reps strong::before,
+.day-hero-note > span,
+.day-hero-note::before {
+  grid-area: 1 / 1;
+}
+
+.day-hero-reps strong::before,
+.day-hero-note::before {
+  content: attr(data-room);
+  visibility: hidden;
+}
+
 .day-hero-note {
+  display: grid;
+  align-items: center;
   font-size: 15px;
-  color: var(--text-2);
+}
+
+.day-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* A dark tint, not a light one, keeps white text above 4.5:1 on both ends of the gradient. */
+.day-hero .status-pill,
+.hero-pill {
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--on-hero);
+}
+
+.hero-pill {
+  padding: 4px 10px;
+  border-radius: calc(999px * var(--rounding));
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .item-list {
@@ -562,32 +755,60 @@ section.card {
 
 .item-card {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .item-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
 }
 
-.item-head h2 {
+/* The tile turns green with a check once the target is hit, so done cards read at a glance. */
+.item-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.item-card[data-done='true'] .item-tile {
+  background: var(--done-soft);
+  color: var(--done);
+}
+
+.item-title {
+  flex: 1;
   min-width: 0;
-  font-size: 18px;
-  font-weight: 600;
+}
+
+.item-head h2 {
+  font-size: 17px;
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.item-sub {
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 .item-count {
   flex: none;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
 
 .item-count strong {
-  font-size: 20px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
@@ -596,8 +817,8 @@ section.card {
 }
 
 .bar {
-  height: 8px;
-  border-radius: calc(4px * var(--rounding));
+  height: 10px;
+  border-radius: calc(999px * var(--rounding));
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -606,24 +827,33 @@ section.card {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.3s ease-out;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width var(--dur-2) var(--ease);
 }
 
 .item-card[data-done='true'] .bar > span {
   background: var(--done);
 }
 
+/* Three equal amount chips, then a narrower undo that still fits its icon and the last amount. */
 .item-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 72px;
   gap: 8px;
 }
 
 .item-actions .chip {
   min-width: 0;
   padding: 0 6px;
+  border-radius: calc(var(--radius) * var(--rounding));
+  font-size: 16px;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+.item-actions .chip:active:not(:disabled) {
+  opacity: 1;
+  transform: scale(0.94);
 }
 
 .chip.undo {
@@ -686,32 +916,241 @@ section.card {
   color: var(--text-2);
 }
 
+/* The finished challenge: a celebration card with what was achieved, then where to go next. */
 .finished {
   margin-top: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 28px 20px 20px;
+}
+
+.finished > .button {
+  justify-self: stretch;
+}
+
+.finished-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+  border-radius: calc(36px * var(--rounding));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.finished-icon[data-complete='true'] {
+  background: var(--done-soft);
+  color: var(--done);
 }
 
 .finished-title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Three big numbers over small labels, split by hairlines like the calendar's stat row. */
+.finished-stats {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 8px;
+  padding: 14px 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: var(--surface-2);
+}
+
+.finished-stat {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.finished-stat + .finished-stat {
+  border-left: 1px solid var(--border);
+}
+
+.finished-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.finished-stat-value {
+  order: -1;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Day complete: the ring pulses and a check bursts over it, then fades to show the ring again. */
+.day-hero .ring,
+.hero-burst {
+  grid-area: 1 / 1;
+}
+
+.day-hero-text {
+  grid-area: 1 / 2;
+}
+
+.day-hero[data-celebrate] .ring {
+  animation: hero-pulse 700ms var(--ease);
+}
+
+/* Its resting state is gone, so with animations off (Reduce Motion) nothing covers the ring.
+   At its largest it covers the ring's percent and stays inside the ring's 97 px hole; a square
+   (no rounding) shrinks so its corners stay inside too. */
+.hero-burst {
+  place-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(64px + 26px * var(--rounding));
+  height: calc(64px + 26px * var(--rounding));
+  border-radius: calc(999px * var(--rounding));
+  background: var(--on-hero);
+  color: var(--accent-2);
+  opacity: 0;
+  pointer-events: none;
+  animation: hero-burst 1100ms var(--ease);
+}
+
+.hero-burst svg {
+  stroke-width: 3;
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes hero-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* ---------- Week strip ---------- */
+
+/* The last seven days under the Today hero: a weekday letter over a dot per day, in the calendar's states. */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 8px;
+}
+
+/* The whole column is the hit area: at least 44 px wide and tall. */
+.week-day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+}
+
+a.week-day:active {
+  opacity: 0.7;
+}
+
+.week-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.week-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(50% * var(--rounding));
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-dot[data-status='done'] {
+  --status-bg: var(--done-soft);
+  --status-fg: var(--text);
+}
+
+.week-dot[data-status='missed'] {
+  --status-bg: transparent;
+  --status-fg: var(--danger);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.week-dot[data-status='in-progress'] {
+  --status-bg: transparent;
+  --status-fg: var(--accent);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .week-dot[data-status='done'] {
+    --status-bg: color-mix(in srgb, var(--done) 14%, var(--surface));
+    --status-fg: color-mix(in srgb, var(--done) 72%, var(--text));
+  }
+}
+
+.week-day.today .week-weekday {
+  color: var(--accent);
+}
+
+.week-day.today .week-dot {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 /* ---------- Calendar ---------- */
 
+/* The stat row sits on the page, not in four cards: big number over a small label, split by hairlines. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .tile {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 2px;
-  padding: 10px 4px;
-  background: var(--surface);
-  border-radius: calc(var(--radius) * var(--rounding));
-  box-shadow: var(--shadow);
+  padding: 2px 4px;
+}
+
+.tile + .tile {
+  border-left: 1px solid var(--border);
 }
 
 .tile-label {
@@ -724,14 +1163,15 @@ section.card {
 }
 
 .tile-value {
-  font-size: 28px;
+  order: -1;
+  font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
 
 .calendar-card {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .overall {
@@ -776,14 +1216,69 @@ a.day-cell:active {
   opacity: 0.7;
 }
 
-.day-cell.today {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+/* A cell is about 42 px on a 393 px phone; its hit area reaches halfway into the gap, past 44 px. */
+a.day-cell {
+  position: relative;
+}
+
+a.day-cell::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
+/*
+ * Cell states. Done is a soft tint with a done-colored number; missed is an outline; today is
+ * ringed; upcoming is a muted number on a faint fill. Each number keeps 4.5:1 against what is behind it.
+ * Without color-mix, done falls back to the plain soft tint with body-colored text.
+ */
+.day-cell[data-status='done'],
+.legend-swatch[data-status='done'] {
+  --status-bg: var(--done-soft);
+  --status-fg: var(--text);
+}
+
+.day-cell[data-status='missed'],
+.legend-swatch[data-status='missed'] {
+  --status-bg: transparent;
+  --status-fg: var(--danger);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.day-cell[data-status='in-progress'] {
+  --status-bg: transparent;
+  --status-fg: var(--accent);
+}
+
+.day-cell[data-status='upcoming'],
+.legend-swatch[data-status='upcoming'] {
+  --status-bg: var(--surface-2);
+  --status-fg: var(--text-2);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .day-cell[data-status='done'],
+  .legend-swatch[data-status='done'] {
+    --status-bg: color-mix(in srgb, var(--done) 14%, var(--surface));
+    /* A step toward the body text: darker green in light, lighter green in dark. */
+    --status-fg: color-mix(in srgb, var(--done) 72%, var(--text));
+  }
+
+  .day-cell[data-status='upcoming'],
+  .legend-swatch[data-status='upcoming'] {
+    --status-bg: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  }
+}
+
+.day-cell.today,
+.legend-swatch[data-status='today'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 8px 16px;
   list-style: none;
   margin: 16px 0 0;
   padding: 0;
@@ -797,10 +1292,15 @@ a.day-cell:active {
   gap: 6px;
 }
 
+/* Each swatch is a small copy of the cell it explains. */
 .legend-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: calc(3px * var(--rounding));
+  width: 14px;
+  height: 14px;
+  border-radius: calc(4px * var(--rounding));
+}
+
+.legend-swatch[data-status='today'] {
+  background: transparent;
 }
 
 /* ---------- Photos ---------- */
@@ -856,8 +1356,8 @@ a.day-cell:active {
 
 .photo-picked {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   display: grid;
   place-items: center;
   width: 26px;
@@ -865,6 +1365,8 @@ a.day-cell:active {
   border-radius: calc(50% * var(--rounding));
   background: var(--accent);
   color: var(--on-accent);
+  /* Sets the badge apart from a photo of any color. */
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .viewer {
@@ -879,7 +1381,14 @@ a.day-cell:active {
   animation: fade 0.15s ease-out;
 }
 
+/* The viewer takes focus when it opens so keyboard and screen reader users land in it; it is not a control. */
+.viewer:focus-visible {
+  outline: none;
+}
+
 .viewer-bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -913,6 +1422,7 @@ a.day-cell:active {
 .viewer-stage {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   touch-action: pan-y;
@@ -924,30 +1434,53 @@ a.day-cell:active {
   object-fit: contain;
 }
 
+/*
+ * Each photo is half the width at 3:4. When that is taller than the stage (a wide desktop window), the
+ * figures narrow to the stage height and meet in the middle; the photo also shrinks inside its figure
+ * (object-fit: contain), so it always fits even if the caption estimate is off.
+ */
 .compare {
+  --compare-caption: 27px; /* caption line plus the gap above it */
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+  container-type: size;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
   gap: 4px;
-  padding: 0 4px;
+  padding: 12px 4px;
 }
 
 .compare figure {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  width: min(100%, (100cqh - var(--compare-caption)) * 3 / 4);
+  max-height: 100%;
   margin: 0;
+}
+
+.compare figure:first-child {
+  justify-self: end;
+}
+
+.compare figure:last-child {
+  justify-self: start;
 }
 
 .compare img,
 .compare .photo-loading {
+  flex: 0 1 auto;
+  min-height: 0;
   width: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .compare figcaption {
+  flex: none;
   font-size: 14px;
   text-align: center;
 }
@@ -972,7 +1505,8 @@ a.day-cell:active {
   display: flex;
   flex-direction: column;
   background: var(--sheet-bg);
-  border-radius: calc(16px * var(--rounding)) calc(16px * var(--rounding)) 0 0;
+  border-radius: calc(var(--radius-m) * var(--rounding)) calc(var(--radius-m) * var(--rounding)) 0 0;
+  box-shadow: var(--elev-1);
   padding-bottom: var(--safe-bottom);
   animation: rise 0.2s ease-out;
 }
@@ -981,11 +1515,27 @@ a.day-cell:active {
   height: calc(100dvh - var(--safe-top) - 24px);
 }
 
+/* The sheet takes focus when it opens so keyboard and screen reader users land in it; it is not a control. */
+.sheet:focus-visible {
+  outline: none;
+}
+
+/* The handle at the top that says "this slides up from the bottom". */
+.sheet-grabber {
+  flex: none;
+  width: 36px;
+  height: 5px;
+  margin: 6px auto 0;
+  border-radius: calc(2.5px * var(--rounding));
+  background: var(--text-2);
+  opacity: 0.4;
+}
+
 .sheet-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 8px 4px var(--gutter);
+  padding: 2px 8px 4px var(--gutter);
 }
 
 .sheet-header h2 {
@@ -1032,6 +1582,39 @@ a.day-cell:active {
 
 .sheet .text-field {
   background: var(--sheet-cell);
+}
+
+/* Typed digits are full-strength text, even inside a field label (which is muted). */
+.sheet .field .number-field {
+  color: var(--text);
+}
+
+/* A placeholder is an example, not a value: lighter and thinner than anything typed. */
+.sheet .number-field::placeholder {
+  color: var(--text-2);
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+/* A short sheet with a number field asks for one amount (custom reps): show it big and centered. */
+.sheet:not(.tall) .field:has(> .number-field) {
+  text-align: center;
+}
+
+.sheet:not(.tall) .field > .number-field {
+  height: 76px;
+  font-size: 40px;
+  letter-spacing: -0.01em;
+  border-radius: calc(var(--radius) * var(--rounding));
+}
+
+/* Disabled reads as unavailable: a neutral fill with muted text, not a faded accent that still looks tappable. */
+.sheet .button:disabled {
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text-2);
+  opacity: 1;
+  cursor: default;
 }
 
 .pick-list {
@@ -1401,4 +1984,81 @@ a.day-cell:active {
 .backup-note {
   font-size: 15px;
   color: var(--text-2);
+}
+
+/* ---------- Toast ---------- */
+
+/* One toast at a time, in the tab bar's column just above it, in the inverse of the page colors. */
+.toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(max(12px, calc(var(--safe-bottom) - 12px)) + var(--tab-h) + 10px);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(640px - 2 * var(--gutter));
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 18px;
+  background: var(--text);
+  color: var(--surface);
+  border-radius: calc(var(--radius-m) * var(--rounding));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  animation: toast-in var(--dur-2) var(--ease);
+}
+
+.toast p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.toast-action {
+  flex: none;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: calc(var(--radius-s) * var(--rounding));
+  background: rgba(127, 127, 127, 0.28);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.toast-action:active {
+  opacity: 0.7;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Reduce Motion: every transition and animation becomes an instant change. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

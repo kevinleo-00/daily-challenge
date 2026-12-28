@@ -1356,8 +1356,8 @@ a.day-cell::after {
 
 .photo-picked {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   display: grid;
   place-items: center;
   width: 26px;
@@ -1365,6 +1365,8 @@ a.day-cell::after {
   border-radius: calc(50% * var(--rounding));
   background: var(--accent);
   color: var(--on-accent);
+  /* Sets the badge apart from a photo of any color. */
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .viewer {

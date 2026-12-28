@@ -436,6 +436,10 @@
   box-shadow: 0 -3px 0 var(--accent), 0 3px 0 var(--accent), -3px 0 0 var(--accent), 3px 0 0 var(--accent);
 }
 
+:root[data-theme='pixel'] .photo-picked {
+  box-shadow: var(--frame-thin);
+}
+
 :root[data-theme='pixel'] .viewer {
   background: var(--bg);
   animation-timing-function: steps(3, end);

@@ -24,7 +24,8 @@ export function PhotosScreen() {
   const { locale, t } = useI18n();
   const [viewing, setViewing] = useState<number | null>(null);
   const [comparing, setComparing] = useState(false);
-  const [picked, setPicked] = useState<Photo[]>([]);
+  // Picks are held by key: the photo objects below are rebuilt on every render.
+  const [picked, setPicked] = useState<PhotoKey[]>([]);
 
   const photos: Photo[] = challenge
     ? challengeDates(challenge).flatMap((date, i) => {
@@ -39,9 +40,9 @@ export function PhotosScreen() {
   };
   const tap = (photo: Photo, i: number) => {
     if (!comparing) return setViewing(i);
-    setPicked(picked.includes(photo) ? picked.filter((p) => p !== photo) : [...picked, photo].slice(-2));
+    setPicked(picked.includes(photo.key) ? picked.filter((key) => key !== photo.key) : [...picked, photo.key].slice(-2));
   };
-  const [first, second] = [...picked].sort((a, b) => a.day - b.day);
+  const [first, second] = photos.filter((photo) => picked.includes(photo.key));
 
   return (
     <>
@@ -80,12 +81,12 @@ export function PhotosScreen() {
                   type="button"
                   className="photo-thumb"
                   aria-label={t.photos.open(photo.day, shortDate(photo.date, locale))}
-                  aria-pressed={comparing ? picked.includes(photo) : undefined}
+                  aria-pressed={comparing ? picked.includes(photo.key) : undefined}
                   onClick={() => tap(photo, i)}
                 >
                   <PhotoImage photoKey={photo.key} alt="" lazy />
                   <span className="photo-caption">{t.photos.day(photo.day)}</span>
-                  {comparing && picked.includes(photo) && (
+                  {comparing && picked.includes(photo.key) && (
                     <span className="photo-picked">
                       <Icon name="check" size={18} />
                     </span>

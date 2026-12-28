@@ -17,7 +17,7 @@ export default defineConfig({
     {
       name: 'desktop-webkit',
       use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 860 } },
-      testMatch: ['desktop.spec.ts', 'screens.spec.ts', 'photo-overlay.spec.ts'],
+      testMatch: ['desktop.spec.ts', 'screens.spec.ts', 'photo-overlay.spec.ts', 'compare-pick.spec.ts'],
     },
   ],
   webServer: {

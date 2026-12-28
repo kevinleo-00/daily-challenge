@@ -168,6 +168,20 @@ test.describe('closing', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(row).toBeFocused();
   });
+
+  test('Delete in the confirm sheet removes the row that opened it, so focus goes to the screen heading', async ({ page }, info) => {
+    await seedFixture(page, info);
+    await page.goto('./#/settings');
+    const rows = page.getByRole('radiogroup', { name: 'Challenges' }).getByRole('radio');
+    await expect(rows).toHaveCount(2);
+    await keyboardFocus(rows.first());
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog', { name: 'Delete challenge?' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(rows).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused();
+  });
 });
 
 test.describe('modal', () => {

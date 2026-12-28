@@ -7,14 +7,23 @@ const openers = new WeakMap<Element, Element | null>();
  * Where focus goes when a modal closes: the element that opened it. If that element is gone because
  * it sat in a modal that has closed too (an action that opens a confirm sheet), follow that modal's
  * opener instead. A removed node still knows its old ancestors, so `closest` finds the dialog.
+ * If the opener itself is gone (the row of a challenge the confirm sheet just deleted), focus goes
+ * to the screen's heading rather than falling to the body.
  */
 function focusTarget(opener: Element | null) {
   let target = opener;
   while (target && !target.isConnected) {
     const dialog = target.closest('[role="dialog"]');
-    target = dialog ? (openers.get(dialog) ?? null) : null;
+    target = dialog ? (openers.get(dialog) ?? null) : screenHeading();
   }
   return target instanceof HTMLElement ? target : null;
+}
+
+/** The current screen's heading, made focusable by script only (it is not a Tab stop). */
+function screenHeading() {
+  const heading = document.querySelector<HTMLElement>('main h1');
+  if (heading && !heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+  return heading;
 }
 
 /**
@@ -47,6 +56,11 @@ export function useModal({ layer, dialog = layer, onClose }: { layer: RefObject<
       // The opener is behind the modal, so the page has to be live again before it can take focus.
       restore();
       focusTarget(opener)?.focus({ preventScroll: true });
+      // The same update can remove the opener after this runs (Delete in a confirm sheet removes the
+      // challenge's row), dropping focus to the body. Once the update is done, look again.
+      queueMicrotask(() => {
+        if (document.activeElement === document.body) focusTarget(opener)?.focus({ preventScroll: true });
+      });
     };
   }, [layer, dialog, opener]);
   useEffect(() => {

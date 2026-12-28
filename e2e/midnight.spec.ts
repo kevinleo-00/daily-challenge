@@ -1,19 +1,20 @@
 // Today stays open across local midnight: the app re-reads the date just after midnight, so the screen
 // moves on to the next day without a reload, with the streak and the week strip worked out for the new day.
 import { expect, type Page, test } from '@playwright/test';
-import { addDays, toLocalDate } from '../src/domain/dates';
-import { DAYS_IN } from './fixture';
+import { addDays } from '../src/domain/dates';
+import { DAYS_IN, PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 const hero = (page: Page) => page.getByRole('region', { name: 'Day progress', exact: true });
 const strip = (page: Page) => page.getByRole('list', { name: 'Recent days', exact: true });
-const dayDate = (day: number) => addDays(toLocalDate(new Date()), day - 1 - DAYS_IN);
+// Day 21 is the pinned date, so the dates cannot move under the test if the run crosses real midnight.
+const dayDate = (day: number) => addDays(PINNED_TODAY, day - 1 - DAYS_IN);
 const short = (day: number) => new Date(`${dayDate(day)}T00:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 async function openTodayBeforeMidnight(page: Page, info: Parameters<typeof seedFixture>[1]) {
   // Fixture: today is day 21 (in progress), days 14 to 20 done, so a 7-day streak.
   await page.clock.install({ time: new Date(`${dayDate(21)}T23:58:30`) });
-  await seedFixture(page, info);
+  await seedFixture(page, info, { today: PINNED_TODAY });
   await page.goto('./#/');
   await expect(page.getByText('Day 21 of 75', { exact: true })).toBeVisible();
   await expect(strip(page).locator('[aria-current="date"]')).toHaveText(new RegExp(`Day 21, ${short(21)}, In progress$`));

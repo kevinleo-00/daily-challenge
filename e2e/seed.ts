@@ -1,15 +1,22 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import type { Language, Locale, ThemeId } from '../src/domain/types';
+import type { Language, Locale, LocalDate, ThemeId } from '../src/domain/types';
 import { i18n } from '../src/ui/i18n';
 import { fixtureJson, fixturePhotos } from './fixture';
 
-/** Imports the shared fixture (a 75-day challenge on day 21, plus a finished one) through the app's own backup import. */
-export async function seedFixture(page: Page, info: TestInfo, { theme, language, locale = 'en' }: { theme?: ThemeId; language?: Language; locale?: Locale } = {}) {
+/**
+ * Imports the shared fixture (a 75-day challenge on day 21, plus a finished one) through the app's own
+ * backup import. Its dates count back from `today`, the real date unless given.
+ */
+export async function seedFixture(
+  page: Page,
+  info: TestInfo,
+  { theme, language, locale = 'en', today }: { theme?: ThemeId; language?: Language; locale?: Locale; today?: LocalDate } = {},
+) {
   const { t } = i18n(locale);
   await page.goto('./#/settings');
   const path = info.outputPath('fixture.json');
-  await writeFile(path, fixtureJson(await fixturePhotos(page), theme, language ?? (locale === 'en' ? undefined : locale), locale));
+  await writeFile(path, fixtureJson(await fixturePhotos(page, today), theme, language ?? (locale === 'en' ? undefined : locale), locale, today));
   await page.getByLabel(i18n('en').t.backup.file).or(page.getByLabel(t.backup.file)).setInputFiles(path);
   // A fresh page is still in English until the import switches the language.
   const en = i18n('en').t.backup;

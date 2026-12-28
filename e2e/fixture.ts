@@ -18,9 +18,14 @@ export const PHOTO_DAYS = [1, 7, 14, 21];
 
 const todayDate = () => toLocalDate(new Date());
 
-export function fixtureState(theme: ThemeId = 'classic', language: Language = 'system', locale: Locale = 'en'): AppState {
+/**
+ * A fixed "today" for specs whose dates must not move while they run (one that crosses real midnight
+ * would otherwise read two different days). Pin the browser to it with `page.clock` and seed with `today`.
+ */
+export const PINNED_TODAY = '2026-06-15' as LocalDate;
+
+export function fixtureState(theme: ThemeId = 'classic', language: Language = 'system', locale: Locale = 'en', today: LocalDate = todayDate()): AppState {
   const { t } = i18n(locale);
-  const today = todayDate();
   const start = addDays(today, -DAYS_IN);
   const items = t.editor.defaultItems.map((name, i) => ({ id: `i${i}` as ItemId, name, target: 100 }));
   let n = 0;
@@ -58,8 +63,8 @@ export function fixtureState(theme: ThemeId = 'classic', language: Language = 's
 }
 
 /** Draws one stand-in progress photo per day in the browser, so the fixture carries real JPEGs. */
-export async function fixturePhotos(page: Page): Promise<PhotoDataUrls> {
-  const start = addDays(todayDate(), -DAYS_IN);
+export async function fixturePhotos(page: Page, today: LocalDate = todayDate()): Promise<PhotoDataUrls> {
+  const start = addDays(today, -DAYS_IN);
   const urls = await page.evaluate((days) => {
     return days.map((day) => {
       const canvas = document.createElement('canvas');
@@ -87,5 +92,5 @@ export async function fixturePhotos(page: Page): Promise<PhotoDataUrls> {
   return Object.fromEntries(PHOTO_DAYS.map((day, i) => [photoKey(MAIN, addDays(start, day - 1)), urls[i]!]));
 }
 
-export const fixtureJson = (photos: PhotoDataUrls, theme?: ThemeId, language?: Language, locale?: Locale) =>
-  serializeBackup({ state: fixtureState(theme, language, locale), photos });
+export const fixtureJson = (photos: PhotoDataUrls, theme?: ThemeId, language?: Language, locale?: Locale, today?: LocalDate) =>
+  serializeBackup({ state: fixtureState(theme, language, locale, today), photos });

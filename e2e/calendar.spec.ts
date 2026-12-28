@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { addDays, toLocalDate } from '../src/domain/dates';
+import { addDays } from '../src/domain/dates';
 import type { Locale, ThemeId } from '../src/domain/types';
 import { shortDate } from '../src/ui/format';
 import { i18n } from '../src/ui/i18n';
-import { DAYS_IN, MISSED_DAYS } from './fixture';
+import { DAYS_IN, MISSED_DAYS, PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 /**
@@ -37,8 +37,10 @@ const textContrast = (el: Locator) =>
     return (hi! + 0.05) / (lo! + 0.05);
   });
 
+/** Opens the calendar on the pinned date at noon, so a run that crosses real midnight sees the same days. */
 async function openCalendar(page: Page, info: Parameters<typeof seedFixture>[1], opts: { theme?: ThemeId; locale?: Locale } = {}) {
-  await seedFixture(page, info, opts);
+  await page.clock.install({ time: new Date(`${PINNED_TODAY}T12:00:00`) });
+  await seedFixture(page, info, { ...opts, today: PINNED_TODAY });
   await page.goto('./#/calendar');
   const { t } = i18n(opts.locale ?? 'en');
   const days = page.getByRole('list', { name: t.calendar.days });
@@ -82,8 +84,7 @@ test.describe('calendar', () => {
     for (const cell of await days.locator('.day-cell').all()) {
       await expect(cell).toHaveAttribute('aria-label', /^Day \d+, .+, (Done|Missed|In progress|Upcoming)$/);
     }
-    // The fixture's dates move with today, so the missed day's date is worked out, not written down.
-    const start = addDays(toLocalDate(new Date()), -DAYS_IN);
+    const start = addDays(PINNED_TODAY, -DAYS_IN);
     const missed = MISSED_DAYS[0]!;
     const date = shortDate(addDays(start, missed - 1), 'en');
     await expect(days.getByRole('link', { name: `Day ${missed}, ${date}, ${t.status.missed}` })).toBeVisible();

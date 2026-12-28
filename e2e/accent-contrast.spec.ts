@@ -3,7 +3,10 @@
 // light and dark. The audit walks the app's screens and sheets and measures what is actually painted, so a
 // new accent text use is covered without listing it here.
 import { expect, type Page, test } from '@playwright/test';
+import { addDays } from '../src/domain/dates';
+import { shortDate } from '../src/ui/format';
 import { i18n } from '../src/ui/i18n';
+import { PINNED_TODAY } from './fixture';
 import { seedFixture } from './seed';
 
 type Finding = { what: string; ratio: number };
@@ -74,6 +77,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const tab = (label: string) => page.getByRole('navigation').getByRole('link', { name: label, exact: true });
       const close = () => page.getByRole('button', { name: t.common.close }).click();
 
+      // Pinned, so the finished challenge's missed days are known dates.
+      await page.clock.install({ time: new Date(`${PINNED_TODAY}T12:00:00`) });
       await page.goto('./#/today');
       await expect(page.getByText(t.today.emptyTitle)).toBeVisible();
       await check('empty Today');
@@ -84,7 +89,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await tab(t.tabs.photos).click();
       await check('empty Photos');
 
-      await seedFixture(page, info, { theme: 'classic' });
+      await seedFixture(page, info, { theme: 'classic', today: PINNED_TODAY });
       await tab(t.tabs.today).click();
       await expect(page.locator('.item-card').first()).toBeVisible();
       await check('Today');
@@ -102,9 +107,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await tab(t.tabs.photos).click();
       await expect(page.locator('.photo-thumb').first()).toBeVisible();
       await check('Photos');
+      await page.locator('.photo-thumb').nth(1).click();
+      await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+      await check('photo viewer');
+      await close();
       await page.getByRole('button', { name: t.photos.compare }).click();
       await expect(page.getByText(t.photos.pickTwo)).toBeVisible();
+      await page.locator('.photo-thumb').first().click();
       await check('compare');
+      await page.locator('.photo-thumb').last().click();
+      await expect(page.getByRole('dialog').getByRole('img')).toHaveCount(2);
+      await check('compare overlay');
+      await close();
       await page.getByRole('button', { name: t.photos.doneComparing }).click();
 
       await tab(t.tabs.settings).click();
@@ -117,12 +131,36 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: t.settings.edit }).click();
       await expect(page.getByRole('dialog', { name: t.editor.editTitle })).toBeVisible();
       await check('edit challenge');
+      await close();
+
+      // The finished challenge, first with missed days, then with them logged.
+      await page.getByRole('radiogroup', { name: t.settings.challenges }).getByRole('radio').first().click();
+      await page.getByRole('button', { name: t.settings.activate }).click();
+      await tab(t.tabs.today).click();
+      await expect(page.getByText(t.today.overTitle)).toBeVisible();
+      await check('finished');
+      const pastStart = addDays(PINNED_TODAY, -60);
+      for (const day of [28, 29, 30]) {
+        await tab(t.tabs.calendar).click();
+        await page.getByRole('link', { name: t.calendar.cell(day, shortDate(addDays(pastStart, day - 1), 'en'), t.status.missed) }).click();
+        await page.getByRole('button', { name: t.day.customLabel(firstItem!) }).click();
+        const sheet = page.getByRole('dialog', { name: t.day.customTitle(firstItem!) });
+        await sheet.getByLabel(t.day.reps).fill('100');
+        await sheet.getByRole('button', { name: t.common.add }).click();
+        await expect(sheet).toHaveCount(0);
+      }
+      await tab(t.tabs.today).click();
+      await expect(page.getByText(t.today.completeTitle)).toBeVisible();
+      await check('finished, no missed days');
 
       // The audit must actually reach the accent's text uses, or it would pass by finding nothing.
       const seen = findings.map((f) => f.what).join('\n');
       for (const kind of [/accent \w+\.chip/, /accent \w+\.button\.secondary/, /accent p\.eyebrow/, /accent a\.back-link/, /on accent \w+\.button /]) {
         expect(seen).toMatch(kind);
       }
+      // ...and every screen that has one, the finished challenge's included. (The photo viewer and the
+      // compare overlay are white on black, with no accent text yet; they are walked so a new one is caught.)
+      for (const where of ['finished', 'finished, no missed days']) expect(seen).toMatch(new RegExp(`^${where}: on accent `, 'm'));
       const failing = findings.filter((f) => f.ratio < 4.5).map((f) => `${f.what} ${f.ratio}:1`);
       expect([...new Set(failing)]).toEqual([]);
     });
